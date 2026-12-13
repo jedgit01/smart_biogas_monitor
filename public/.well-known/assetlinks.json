@@ -1,0 +1,15 @@
+
+[
+  {
+    "relation": [
+      "delegate_permission/common.handle_all_urls"
+    ],
+    "target": {
+      "namespace": "android_app",
+      "package_name": "com.example.smart_biogas_monitor",
+      "sha256_cert_fingerprints": [
+        "1B:C8:24:85:19:AF:70:C4:C4:60:94:BD:4F:1B:49:55:70:08:C2:0D:BE:0E:BE:DD:CD:83:F9:E0:57:06:12:F6"
+      ]
+    }
+  }
+]

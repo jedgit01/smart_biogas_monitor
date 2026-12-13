@@ -1,0 +1,48 @@
+{
+  "project_info": {
+    "project_number": "433001320524",
+    "project_id": "smart-biogas-monitor-8f84e",
+    "storage_bucket": "smart-biogas-monitor-8f84e.firebasestorage.app"
+  },
+  "client": [
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:433001320524:android:e628fe227e97e92c5be4e9",
+        "android_client_info": {
+          "package_name": "com.example.biogas_monitor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmCFNBABaoZUuEGPp4Xj52L1D7BkQM2zs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    },
+    {
+      "client_info": {
+        "mobilesdk_app_id": "1:433001320524:android:0b97e9eca7e86bd35be4e9",
+        "android_client_info": {
+          "package_name": "com.example.smart_biogas_monitor"
+        }
+      },
+      "oauth_client": [],
+      "api_key": [
+        {
+          "current_key": "AIzaSyAmCFNBABaoZUuEGPp4Xj52L1D7BkQM2zs"
+        }
+      ],
+      "services": {
+        "appinvite_service": {
+          "other_platform_oauth_client": []
+        }
+      }
+    }
+  ],
+  "configuration_version": "1"
+}
