@@ -1,4 +1,4 @@
-import 'package:flutter/material.dart';
+import 'package:material_ui/material_ui.dart';
 
 import '../../models/sensor_history.dart';
 import '../../services/sensor_history_service.dart';
