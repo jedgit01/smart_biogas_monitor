@@ -1,6 +1,5 @@
 import 'package:flutter/material.dart';
 import 'package:firebase_auth/firebase_auth.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
 import '../../theme/app_colors.dart';
 
@@ -46,17 +45,6 @@ class _RegisterScreenState extends State<RegisterScreen> {
           );
 
       await credential.user?.updateDisplayName(_nameController.text.trim());
-
-      await FirebaseFirestore.instance
-          .collection('users')
-          .doc(credential.user!.uid)
-          .set({
-            'uid': credential.user!.uid,
-            'fullName': _nameController.text.trim(),
-            'email': _emailController.text.trim(),
-            'address': _addressController.text.trim(),
-            'createdAt': FieldValue.serverTimestamp(),
-          });
 
       if (!mounted) return;
 

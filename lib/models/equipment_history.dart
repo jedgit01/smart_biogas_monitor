@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 class MonitoredEquipment {
@@ -43,24 +42,34 @@ class EquipmentEvent {
 
   const EquipmentEvent({required this.state, required this.timestamp});
 
-  factory EquipmentEvent.fromFirestore(
+  factory EquipmentEvent.fromMap(
     Map<String, dynamic> data, {
     required MonitoredEquipment equipment,
   }) {
     final state = data['state'];
     final timestamp = data['timestamp'];
 
+    final parsedTimestamp = _parseTimestamp(timestamp);
     if (state is! String ||
         !equipment.acceptsState(state.toUpperCase()) ||
-        timestamp is! Timestamp) {
+        parsedTimestamp == null) {
       throw FormatException(
-        'Equipment event for ${equipment.name} must include a valid state and Firestore timestamp.',
+        'Equipment event for ${equipment.name} must include a valid state and timestamp.',
       );
     }
 
     return EquipmentEvent(
       state: state.toUpperCase(),
-      timestamp: timestamp.toDate(),
+      timestamp: parsedTimestamp,
     );
+  }
+
+  static DateTime? _parseTimestamp(Object? value) {
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    if (value is num && value.isFinite) {
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt(), isUtc: true);
+    }
+    return null;
   }
 }

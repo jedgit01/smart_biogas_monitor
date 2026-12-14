@@ -1,100 +1,140 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
-
 import '../models/equipment_history.dart';
 import '../models/sensor_history.dart';
 
-class SensorHistoryService {
-  final String userId;
-  final FirebaseFirestore _firestore;
-
-  SensorHistoryService({required this.userId, FirebaseFirestore? firestore})
-    : _firestore = firestore ?? FirebaseFirestore.instance;
-
-  CollectionReference<Map<String, dynamic>> get _readings =>
-      _firestore.collection('users').doc(userId).collection('sensor_readings');
-
-  CollectionReference<Map<String, dynamic>> get _equipmentEvents =>
-      _firestore.collection('users').doc(userId).collection('equipment_events');
-
-  Stream<SensorReading?> watchLatest(String sensorId) {
-    return _readings
-        .where('sensorId', isEqualTo: sensorId)
-        .orderBy('timestamp', descending: true)
-        .limit(1)
-        .snapshots()
-        .map((snapshot) {
-          if (snapshot.docs.isEmpty) return null;
-          return SensorReading.fromFirestore(snapshot.docs.first.data());
-        });
-  }
+abstract interface class SensorHistoryRepository {
+  Stream<SensorReading?> watchLatest(String sensorId);
 
   Stream<List<SensorReading>> watchHistory({
     required String sensorId,
     required DateTime start,
     required DateTime end,
-  }) {
-    return _historyQuery(
-      sensorId: sensorId,
-      start: start,
-      end: end,
-    ).snapshots().map(_parseReadings);
-  }
+  });
 
   Future<List<SensorReading>> getHistory({
     required String sensorId,
     required DateTime start,
     required DateTime end,
-  }) {
-    return _historyQuery(
-      sensorId: sensorId,
-      start: start,
-      end: end,
-    ).get().then((snapshot) => _parseReadings(snapshot));
-  }
-
-  Query<Map<String, dynamic>> _historyQuery({
-    required String sensorId,
-    required DateTime start,
-    required DateTime end,
-  }) {
-    return _readings
-        .where('sensorId', isEqualTo: sensorId)
-        .where('timestamp', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('timestamp', isLessThan: Timestamp.fromDate(end))
-        .orderBy('timestamp');
-  }
-
-  List<SensorReading> _parseReadings(
-    QuerySnapshot<Map<String, dynamic>> snapshot,
-  ) {
-    return snapshot.docs
-        .map((document) => SensorReading.fromFirestore(document.data()))
-        .toList();
-  }
+  });
 
   Stream<List<EquipmentEvent>> watchEquipmentHistory({
     required MonitoredEquipment equipment,
     required DateTime start,
     required DateTime end,
-  }) {
-    return _equipmentEvents
-        .where('componentId', isEqualTo: equipment.id)
-        .where('timestamp', isGreaterThanOrEqualTo: Timestamp.fromDate(start))
-        .where('timestamp', isLessThan: Timestamp.fromDate(end))
-        .orderBy('timestamp')
-        .snapshots()
-        .map(
-          (snapshot) => snapshot.docs
-              .map(
-                (document) => EquipmentEvent.fromFirestore(
-                  document.data(),
-                  equipment: equipment,
-                ),
-              )
-              .toList(),
-        );
+  });
+
+  Future<void> recordEquipmentState({
+    required MonitoredEquipment equipment,
+    required String state,
+    required DateTime timestamp,
+  });
+}
+
+class LocalMockSensorHistoryRepository implements SensorHistoryRepository {
+  LocalMockSensorHistoryRepository._()
+    : _readings = _createMockReadings(),
+      _equipmentEvents = _createMockEquipmentEvents();
+
+  static final LocalMockSensorHistoryRepository instance =
+      LocalMockSensorHistoryRepository._();
+
+  final Map<String, List<SensorReading>> _readings;
+  final Map<String, List<EquipmentEvent>> _equipmentEvents;
+
+  static Map<String, List<SensorReading>> _createMockReadings() {
+    final now = DateTime.now();
+    return {
+      for (final sensor in BiogasSensor.all)
+        sensor.id: List.generate(12, (index) {
+          final value = switch (sensor.id) {
+            'temperature' => 34.0 + index * 0.15,
+            'pressure' => 0.12 + (index % 4) * 0.01,
+            'methane_outside' => 42.0 + (index % 5) * 2,
+            'methane_inside' => 680.0 + index * 4,
+            'digester_level' => 61.0 + (index % 4) * 0.5,
+            _ => 0.0,
+          };
+          return SensorReading(
+            value: value,
+            unit: sensor.unit,
+            timestamp: now.subtract(Duration(hours: (11 - index) * 2)),
+          );
+        }),
+    };
   }
 
+  static Map<String, List<EquipmentEvent>> _createMockEquipmentEvents() {
+    final now = DateTime.now();
+    return {
+      for (final equipment in MonitoredEquipment.all)
+        equipment.id: [
+          EquipmentEvent(
+            state: equipment.activeState,
+            timestamp: now.subtract(const Duration(hours: 8)),
+          ),
+          EquipmentEvent(
+            state: equipment.inactiveState,
+            timestamp: now.subtract(const Duration(hours: 4)),
+          ),
+        ],
+    };
+  }
+
+  @override
+  Stream<SensorReading?> watchLatest(String sensorId) {
+    final readings = _readings[sensorId];
+    return Stream.value(
+      readings == null || readings.isEmpty ? null : readings.last,
+    );
+  }
+
+  @override
+  Stream<List<SensorReading>> watchHistory({
+    required String sensorId,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    return Stream.value(_readingsInRange(sensorId, start, end));
+  }
+
+  @override
+  Future<List<SensorReading>> getHistory({
+    required String sensorId,
+    required DateTime start,
+    required DateTime end,
+  }) async => _readingsInRange(sensorId, start, end);
+
+  List<SensorReading> _readingsInRange(
+    String sensorId,
+    DateTime start,
+    DateTime end,
+  ) {
+    return List.unmodifiable(
+      (_readings[sensorId] ?? const <SensorReading>[])
+          .where(
+            (reading) =>
+                !reading.timestamp.isBefore(start) &&
+                reading.timestamp.isBefore(end),
+          )
+          .toList(),
+    );
+  }
+
+  @override
+  Stream<List<EquipmentEvent>> watchEquipmentHistory({
+    required MonitoredEquipment equipment,
+    required DateTime start,
+    required DateTime end,
+  }) {
+    final events = (_equipmentEvents[equipment.id] ?? const <EquipmentEvent>[])
+        .where(
+          (event) =>
+              !event.timestamp.isBefore(start) && event.timestamp.isBefore(end),
+        )
+        .toList();
+    return Stream.value(List.unmodifiable(events));
+  }
+
+  @override
   Future<void> recordEquipmentState({
     required MonitoredEquipment equipment,
     required String state,
@@ -109,10 +149,11 @@ class SensorHistoryService {
       );
     }
 
-    await _equipmentEvents.add({
-      'componentId': equipment.id,
-      'state': normalizedState,
-      'timestamp': Timestamp.fromDate(timestamp),
-    });
+    _equipmentEvents[equipment.id]!.add(
+      EquipmentEvent(state: normalizedState, timestamp: timestamp),
+    );
+    _equipmentEvents[equipment.id]!.sort(
+      (first, second) => first.timestamp.compareTo(second.timestamp),
+    );
   }
 }

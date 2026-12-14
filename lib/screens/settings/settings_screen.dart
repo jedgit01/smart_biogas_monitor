@@ -5,9 +5,33 @@ import '../../theme/app_colors.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
 import '../auth/login_screen.dart';
+import '../calibration/sensor_calibration_screen.dart';
+import '../../services/account_service.dart';
+import '../../services/monitoring_preferences_service.dart';
+import '../../services/sensor_configuration_service.dart';
+import 'about_application_screen.dart';
+import 'change_password_screen.dart';
+import 'notification_preferences_screen.dart';
+import 'privacy_policy_screen.dart';
+import 'profile_screen.dart';
+import 'safety_thresholds_screen.dart';
+import 'sensor_configuration_screen.dart';
 
 class SettingsScreen extends StatelessWidget {
-  const SettingsScreen({super.key});
+  final AccountService? accountService;
+  final CredentialService? credentialService;
+  final NotificationPreferencesService? notificationPreferencesService;
+  final SafetyThresholdService? safetyThresholdService;
+  final SensorConfigurationService? sensorConfigurationService;
+
+  const SettingsScreen({
+    super.key,
+    this.accountService,
+    this.credentialService,
+    this.notificationPreferencesService,
+    this.safetyThresholdService,
+    this.sensorConfigurationService,
+  });
 
   @override
   Widget build(BuildContext context) {
@@ -23,61 +47,121 @@ class SettingsScreen extends StatelessWidget {
             ),
             const SizedBox(height: 18),
 
-            _sectionTitle('Account'),
+            _sectionTitle('ACCOUNT'),
             _settingsTile(
               icon: Icons.person_outline_rounded,
               title: 'Profile',
               subtitle: 'Manage your account information',
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => ProfileScreen(service: accountService),
+                  ),
+                );
+              },
             ),
             _settingsTile(
               icon: Icons.lock_outline_rounded,
               title: 'Change Password',
               subtitle: 'Update your account password',
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        ChangePasswordScreen(service: credentialService),
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 24),
 
-            _sectionTitle('Monitoring System'),
-            _settingsTile(
-              icon: Icons.memory_rounded,
-              title: 'ESP32 Connection',
-              subtitle: 'Device configuration and connection',
-              onTap: () {},
-            ),
-            _settingsTile(
-              icon: Icons.sensors_rounded,
-              title: 'Sensor Configuration',
-              subtitle: 'Monitoring sensor settings',
-              onTap: () {},
-            ),
+            _sectionTitle('MONITORING SYSTEM'),
             _settingsTile(
               icon: Icons.notifications_active_outlined,
               title: 'Safety Thresholds',
               subtitle: 'Configure warning limits',
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) =>
+                        SafetyThresholdsScreen(service: safetyThresholdService),
+                  ),
+                );
+              },
+            ),
+            _settingsTile(
+              icon: Icons.sensors_outlined,
+              title: 'Sensor Configuration',
+              subtitle: 'View planned sensors and mock configuration.',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => SensorConfigurationScreen(
+                      service: sensorConfigurationService,
+                    ),
+                  ),
+                );
+              },
+            ),
+            _settingsTile(
+              icon: Icons.tune_rounded,
+              title: 'Sensor Calibration',
+              subtitle: 'Configure and calibrate monitoring sensors.',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const SensorCalibrationScreen(),
+                  ),
+                );
+              },
+            ),
+            _settingsTile(
+              icon: Icons.notifications_outlined,
+              title: 'Notification Preferences',
+              subtitle: 'Manage notification preferences',
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => NotificationPreferencesScreen(
+                      service: notificationPreferencesService,
+                    ),
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 24),
 
-            _sectionTitle('Application'),
+            _sectionTitle('APPLICATION'),
             _settingsTile(
               icon: Icons.info_outline_rounded,
               title: 'About Application',
               subtitle: 'Smart Biogas Monitor information',
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const AboutApplicationScreen(),
+                  ),
+                );
+              },
             ),
             _settingsTile(
               icon: Icons.privacy_tip_outlined,
               title: 'Privacy Policy',
               subtitle: 'View privacy information',
-              onTap: () {},
+              onTap: () {
+                Navigator.of(context).push(
+                  MaterialPageRoute<void>(
+                    builder: (_) => const PrivacyPolicyScreen(),
+                  ),
+                );
+              },
             ),
 
             const SizedBox(height: 24),
 
-            _sectionTitle('Session'),
+            _sectionTitle('SESSION'),
             _settingsTile(
               icon: Icons.logout_rounded,
               title: 'Sign Out',

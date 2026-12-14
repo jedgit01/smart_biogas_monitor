@@ -1,4 +1,3 @@
-import 'package:firebase_auth/firebase_auth.dart';
 import 'package:fl_chart/fl_chart.dart';
 import 'package:flutter/material.dart';
 
@@ -11,7 +10,9 @@ import 'report_preview_screen.dart';
 import 'report_selection_dialog.dart';
 
 class HistoryScreen extends StatefulWidget {
-  const HistoryScreen({super.key});
+  final SensorHistoryRepository? historyRepository;
+
+  const HistoryScreen({super.key, this.historyRepository});
 
   @override
   State<HistoryScreen> createState() => _HistoryScreenState();
@@ -20,8 +21,7 @@ class HistoryScreen extends StatefulWidget {
 class _HistoryScreenState extends State<HistoryScreen> {
   static const _periods = ['Daily', 'Weekly', 'Monthly'];
 
-  late final String? _userId;
-  late final SensorHistoryService? _historyService;
+  late final SensorHistoryRepository _historyService;
   String? _expandedSectionId;
   String _selectedPeriod = 'Daily';
   DateTime _selectedDate = DateTime.now();
@@ -30,10 +30,8 @@ class _HistoryScreenState extends State<HistoryScreen> {
   @override
   void initState() {
     super.initState();
-    _userId = FirebaseAuth.instance.currentUser?.uid;
-    _historyService = _userId == null
-        ? null
-        : SensorHistoryService(userId: _userId);
+    _historyService =
+        widget.historyRepository ?? LocalMockSensorHistoryRepository.instance;
   }
 
   (DateTime, DateTime) get _selectedRange {
@@ -82,7 +80,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
   }
 
   Future<void> _selectReportType() async {
-    if (_userId == null || _isPrinting) return;
+    if (_isPrinting) return;
 
     final selection = await showReportSelectionDialog(context);
     if (selection == null || !mounted) return;
@@ -99,7 +97,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
     BiogasSensor? sensor,
   }) async {
     final service = _historyService;
-    if (service == null || _isPrinting) return;
+    if (_isPrinting) return;
 
     setState(() => _isPrinting = true);
     try {
@@ -128,12 +126,10 @@ class _HistoryScreenState extends State<HistoryScreen> {
           ),
         ),
       );
-    } on FirebaseException catch (error) {
+    } on Exception {
       _showReportError(
-        error.message ?? 'Firestore could not load the readings.',
+        'Unable to generate the local report. Please try again.',
       );
-    } on Exception catch (error) {
-      _showReportError('Unable to generate the report: $error');
     } finally {
       if (mounted) setState(() => _isPrinting = false);
     }
@@ -168,13 +164,11 @@ class _HistoryScreenState extends State<HistoryScreen> {
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
             const SizedBox(height: 18),
-            if (_userId == null) ...[
-              const _DashboardNotice(
-                icon: Icons.lock_outline_rounded,
-                message: 'Sign in to view sensor readings.',
-              ),
-              const SizedBox(height: 16),
-            ],
+            const _DashboardNotice(
+              icon: Icons.info_outline_rounded,
+              message: 'Local mock history — sample records only; no database synchronization.',
+            ),
+            const SizedBox(height: 16),
             _buildPeriodSelector(),
             const SizedBox(height: 8),
             _buildDateSelector(),
@@ -187,7 +181,6 @@ class _HistoryScreenState extends State<HistoryScreen> {
                 child: _SensorHistoryCard(
                   key: ValueKey(sensor.id),
                   sensor: sensor,
-                  userId: _userId,
                   historyService: _historyService,
                   selectedPeriod: _selectedPeriod,
                   selectedDate: _selectedDate,
@@ -291,7 +284,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   Widget _buildPrintButton() {
     return OutlinedButton.icon(
-      onPressed: _userId == null || _isPrinting ? null : _selectReportType,
+      onPressed: _isPrinting ? null : _selectReportType,
       icon: _isPrinting
           ? const SizedBox(
               width: 17,
@@ -337,8 +330,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
 class _SensorHistoryCard extends StatefulWidget {
   final BiogasSensor sensor;
-  final String? userId;
-  final SensorHistoryService? historyService;
+  final SensorHistoryRepository historyService;
   final String selectedPeriod;
   final DateTime selectedDate;
   final bool expanded;
@@ -349,7 +341,6 @@ class _SensorHistoryCard extends StatefulWidget {
   const _SensorHistoryCard({
     super.key,
     required this.sensor,
-    required this.userId,
     required this.historyService,
     required this.selectedPeriod,
     required this.selectedDate,
@@ -370,7 +361,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
   @override
   void initState() {
     super.initState();
-    _latestStream = widget.historyService?.watchLatest(widget.sensor.id);
+    _latestStream = widget.historyService.watchLatest(widget.sensor.id);
     _refreshHistoryStream();
   }
 
@@ -378,7 +369,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
   void didUpdateWidget(covariant _SensorHistoryCard oldWidget) {
     super.didUpdateWidget(oldWidget);
     if (oldWidget.historyService != widget.historyService) {
-      _latestStream = widget.historyService?.watchLatest(widget.sensor.id);
+      _latestStream = widget.historyService.watchLatest(widget.sensor.id);
     }
     if (oldWidget.selectedPeriod != widget.selectedPeriod ||
         oldWidget.selectedDate != widget.selectedDate ||
@@ -390,7 +381,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
 
   void _refreshHistoryStream() {
     final service = widget.historyService;
-    if (!widget.expanded || service == null) {
+    if (!widget.expanded) {
       _historyStream = null;
       return;
     }
@@ -502,7 +493,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
 
   Widget _buildLatestValue() {
     final stream = _latestStream;
-    if (widget.userId == null || stream == null) {
+    if (stream == null) {
       return const _StatusText('No Data Available');
     }
 
@@ -538,7 +529,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
 
   Widget _buildExpandedContent() {
     final stream = _historyStream;
-    if (widget.userId == null || stream == null) {
+    if (stream == null) {
       return _ExpandedSensorHistory(
         sensor: widget.sensor,
         readings: const [],
@@ -555,8 +546,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
           return _InlineMessage(
             icon: Icons.error_outline_rounded,
             title: 'Unable to load history',
-            message:
-                'Check your connection and Firestore access, then try again.',
+            message: 'Unable to load local sample readings. Please retry.',
             action: TextButton.icon(
               onPressed: () => setState(_refreshHistoryStream),
               icon: const Icon(Icons.refresh_rounded),
@@ -591,7 +581,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
 
 class _EquipmentHistoryCard extends StatefulWidget {
   final MonitoredEquipment equipment;
-  final SensorHistoryService? historyService;
+  final SensorHistoryRepository historyService;
   final String selectedPeriod;
   final DateTime selectedDate;
   final bool expanded;
@@ -633,7 +623,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
 
   void _refreshEventsStream() {
     final service = widget.historyService;
-    if (!widget.expanded || service == null) {
+    if (!widget.expanded) {
       _eventsStream = null;
       return;
     }
@@ -760,7 +750,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
           return _InlineMessage(
             icon: Icons.error_outline_rounded,
             title: 'Unable to load equipment activity',
-            message: 'Check Firestore access and equipment event records, then retry.',
+            message: 'Unable to load local equipment samples. Please retry.',
             action: TextButton.icon(
               onPressed: () => setState(_refreshEventsStream),
               icon: const Icon(Icons.refresh_rounded),

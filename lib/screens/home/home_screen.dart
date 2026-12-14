@@ -1,16 +1,21 @@
 import 'package:flutter/material.dart';
-import 'package:cloud_firestore/cloud_firestore.dart';
 
+import '../../models/sensor_history.dart';
+import '../../services/sensor_history_service.dart';
 import '../../theme/app_colors.dart';
 import '../../widgets/status_badge.dart';
 import '../../widgets/sensor_card.dart';
 import '../../widgets/device_status_card.dart';
 
 class HomeScreen extends StatelessWidget {
-  const HomeScreen({super.key});
+  final SensorHistoryRepository? historyRepository;
+
+  const HomeScreen({super.key, this.historyRepository});
 
   @override
   Widget build(BuildContext context) {
+    final repository =
+        historyRepository ?? LocalMockSensorHistoryRepository.instance;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -51,6 +56,22 @@ class HomeScreen extends StatelessWidget {
                     fit: BoxFit.contain,
                   ),
                 ],
+              ),
+
+              const SizedBox(height: 16),
+
+              Container(
+                width: double.infinity,
+                padding: const EdgeInsets.all(12),
+                decoration: BoxDecoration(
+                  color: AppColors.primaryLight,
+                  borderRadius: BorderRadius.circular(12),
+                  border: Border.all(color: AppColors.border),
+                ),
+                child: const Text(
+                  'LOCAL MOCK DATA — sensor values shown here are samples, not live readings.',
+                  style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
+                ),
               ),
 
               const SizedBox(height: 26),
@@ -172,7 +193,7 @@ class HomeScreen extends StatelessWidget {
               ),
               const SizedBox(height: 5),
               const Text(
-                'Real-time environmental readings',
+                'Sample environmental readings',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
               const SizedBox(height: 16),
@@ -187,9 +208,9 @@ class HomeScreen extends StatelessWidget {
                 crossAxisSpacing: 12,
                 mainAxisSpacing: 12,
                 childAspectRatio: 0.95,
-                children: const [
-                  _TemperatureSensorCard(),
-                  SensorCard(
+                children: [
+                  _TemperatureSensorCard(repository: repository),
+                  const SensorCard(
                     title: 'Pressure',
                     value: '--',
                     unit: 'bar',
@@ -257,7 +278,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 26),
 
-              const _LastUpdatedCard(),
+              _LastUpdatedCard(repository: repository),
 
               const SizedBox(height: 20),
             ],
@@ -269,28 +290,16 @@ class HomeScreen extends StatelessWidget {
 }
 
 class _TemperatureSensorCard extends StatelessWidget {
-  const _TemperatureSensorCard();
+  final SensorHistoryRepository repository;
+
+  const _TemperatureSensorCard({required this.repository});
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('sensor_readings')
-          .orderBy('timestamp', descending: true)
-          .limit(20)
-          .snapshots(),
+    return StreamBuilder<SensorReading?>(
+      stream: repository.watchLatest('temperature'),
       builder: (context, snapshot) {
-        if (snapshot.hasError) {
-          return const SensorCard(
-            title: 'Temperature',
-            value: '--',
-            unit: '°C',
-            icon: Icons.thermostat_rounded,
-            status: StatusType.disconnected,
-          );
-        }
-
-        if (!snapshot.hasData || snapshot.data!.docs.isEmpty) {
+        if (snapshot.hasError || !snapshot.hasData || snapshot.data == null) {
           return const SensorCard(
             title: 'Temperature',
             value: '--',
@@ -300,41 +309,14 @@ class _TemperatureSensorCard extends StatelessWidget {
           );
         }
 
-        final documents = snapshot.data!.docs;
-
-        final matchingDocs = documents.where(
-          (doc) => doc.data()['sensor'] == 'DS18B20',
-        );
-
-        if (matchingDocs.isEmpty) {
-          return const SensorCard(
-            title: 'Temperature',
-            value: '--',
-            unit: '°C',
-            icon: Icons.thermostat_rounded,
-            status: StatusType.unavailable,
-          );
-        }
-
-        final data = matchingDocs.first.data();
-        final temperature = data['temperature'];
-
-        if (temperature is! num) {
-          return const SensorCard(
-            title: 'Temperature',
-            value: '--',
-            unit: '°C',
-            icon: Icons.thermostat_rounded,
-            status: StatusType.unavailable,
-          );
-        }
+        final reading = snapshot.data!;
 
         return SensorCard(
           title: 'Temperature',
-          value: temperature.toStringAsFixed(1),
+          value: reading.value.toStringAsFixed(1),
           unit: '°C',
           icon: Icons.thermostat_rounded,
-          status: StatusType.connected,
+          status: StatusType.unavailable,
         );
       },
     );
@@ -342,35 +324,19 @@ class _TemperatureSensorCard extends StatelessWidget {
 }
 
 class _LastUpdatedCard extends StatelessWidget {
-  const _LastUpdatedCard();
+  final SensorHistoryRepository repository;
+
+  const _LastUpdatedCard({required this.repository});
 
   @override
   Widget build(BuildContext context) {
-    return StreamBuilder<QuerySnapshot<Map<String, dynamic>>>(
-      stream: FirebaseFirestore.instance
-          .collection('sensor_readings')
-          .orderBy('timestamp', descending: true)
-          .limit(1)
-          .snapshots(),
+    return StreamBuilder<SensorReading?>(
+      stream: repository.watchLatest('temperature'),
       builder: (context, snapshot) {
-        String label = 'Last Updated: No Data';
-
-        if (snapshot.hasData && snapshot.data!.docs.isNotEmpty) {
-          final timestamp = snapshot.data!.docs.first.data()['timestamp'];
-
-          if (timestamp is Timestamp) {
-            final date = timestamp.toDate().toLocal();
-
-            final formatted =
-                '${date.day.toString().padLeft(2, '0')}/'
-                '${date.month.toString().padLeft(2, '0')}/'
-                '${date.year} '
-                '${date.hour.toString().padLeft(2, '0')}:'
-                '${date.minute.toString().padLeft(2, '0')}';
-
-            label = 'Last Updated: $formatted';
-          }
-        }
+        final reading = snapshot.data;
+        final label = reading == null
+            ? 'Sample Data: No Reading'
+            : 'Sample Data Time: ${_formatTimestamp(reading.timestamp)}';
 
         return Container(
           width: double.infinity,
@@ -398,6 +364,15 @@ class _LastUpdatedCard extends StatelessWidget {
         );
       },
     );
+  }
+
+  String _formatTimestamp(DateTime timestamp) {
+    final date = timestamp.toLocal();
+    return '${date.day.toString().padLeft(2, '0')}/'
+        '${date.month.toString().padLeft(2, '0')}/'
+        '${date.year} '
+        '${date.hour.toString().padLeft(2, '0')}:'
+        '${date.minute.toString().padLeft(2, '0')}';
   }
 }
 

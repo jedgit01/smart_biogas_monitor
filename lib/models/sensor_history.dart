@@ -1,4 +1,3 @@
-import 'package:cloud_firestore/cloud_firestore.dart';
 import 'package:material_ui/material_ui.dart';
 
 class BiogasSensor {
@@ -59,24 +58,33 @@ class SensorReading {
     required this.timestamp,
   });
 
-  factory SensorReading.fromFirestore(Map<String, dynamic> data) {
+  factory SensorReading.fromMap(Map<String, dynamic> data) {
     final value = data['value'];
     final unit = data['unit'];
-    final timestamp = data['timestamp'];
+    final timestamp = _parseTimestamp(data['timestamp']);
 
     if (value is! num ||
         unit is! String ||
         unit.trim().isEmpty ||
-        timestamp is! Timestamp) {
+        timestamp == null) {
       throw const FormatException(
-        'Sensor reading must include a numeric value, unit, and Firestore timestamp.',
+        'Sensor reading must include a numeric value, unit, and timestamp.',
       );
     }
 
     return SensorReading(
       value: value.toDouble(),
       unit: unit,
-      timestamp: timestamp.toDate(),
+      timestamp: timestamp,
     );
+  }
+
+  static DateTime? _parseTimestamp(Object? value) {
+    if (value is DateTime) return value;
+    if (value is String) return DateTime.tryParse(value);
+    if (value is num && value.isFinite) {
+      return DateTime.fromMillisecondsSinceEpoch(value.toInt(), isUtc: true);
+    }
+    return null;
   }
 }
