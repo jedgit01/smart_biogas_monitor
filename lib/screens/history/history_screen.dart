@@ -64,7 +64,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       lastDate: DateTime.now(),
       builder: (context, child) => Theme(
         data: Theme.of(context).copyWith(
-          colorScheme: const ColorScheme.light(
+          colorScheme: ColorScheme.light(
             primary: AppColors.primary,
             onPrimary: Colors.white,
             surface: AppColors.surface,
@@ -143,6 +143,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       appBar: AppBar(title: const Text('History')),
@@ -150,7 +151,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         child: ListView(
           padding: const EdgeInsets.fromLTRB(20, 8, 20, 24),
           children: [
-            const Text(
+            Text(
               'Sensor History',
               style: TextStyle(
                 color: AppColors.textPrimary,
@@ -159,7 +160,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Select a sensor to view its readings and trends.',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 13),
             ),
@@ -266,7 +267,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
         Expanded(
           child: Text(
             _periodDescription,
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textSecondary,
               fontSize: 13,
             ),
@@ -295,7 +296,7 @@ class _HistoryScreenState extends State<HistoryScreen> {
       label: Text(_isPrinting ? 'Preparing report…' : 'Print Report'),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: AppColors.primary),
         shape: RoundedRectangleBorder(borderRadius: BorderRadius.circular(13)),
       ),
     );
@@ -357,6 +358,7 @@ class _SensorHistoryCard extends StatefulWidget {
 class _SensorHistoryCardState extends State<_SensorHistoryCard> {
   Stream<SensorReading?>? _latestStream;
   Stream<List<SensorReading>>? _historyStream;
+  final Set<DateTime> _selectedReadings = <DateTime>{};
 
   @override
   void initState() {
@@ -375,8 +377,30 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
         oldWidget.selectedDate != widget.selectedDate ||
         oldWidget.expanded != widget.expanded ||
         oldWidget.historyService != widget.historyService) {
+      _selectedReadings.clear();
       _refreshHistoryStream();
     }
+  }
+
+  Future<void> _deleteSelectedReadings(List<SensorReading> readings) async {
+    if (_selectedReadings.isEmpty) return;
+    final timestamps = List<DateTime>.from(_selectedReadings);
+    await widget.historyService.deleteSensorReadings(
+      sensorId: widget.sensor.id,
+      timestamps: timestamps,
+    );
+    if (!mounted) return;
+    setState(() {
+      _selectedReadings.clear();
+      _refreshHistoryStream();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${timestamps.length} selected history ${timestamps.length == 1 ? 'record' : 'records'} deleted',
+        ),
+      ),
+    );
   }
 
   void _refreshHistoryStream() {
@@ -396,6 +420,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final description = _sensorDescription(widget.sensor);
     return Material(
       color: AppColors.surface,
@@ -441,7 +466,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
                         children: [
                           Text(
                             widget.sensor.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -454,7 +479,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
                           const SizedBox(height: 6),
                           Text(
                             description,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -468,7 +493,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
                     AnimatedRotation(
                       turns: widget.expanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 220),
-                      child: const Icon(
+                      child: Icon(
                         Icons.expand_more_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -517,7 +542,7 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
         if (reading == null) return const _StatusText('No Data Available');
         return Text(
           'Latest: ${_formatValue(reading.value)} ${reading.unit}',
-          style: const TextStyle(
+          style: TextStyle(
             color: AppColors.primaryDark,
             fontSize: 12,
             fontWeight: FontWeight.w700,
@@ -536,6 +561,10 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
         selectedPeriod: widget.selectedPeriod,
         isPrinting: widget.isPrinting,
         onPrint: widget.onPrintSensor,
+        selectedReadings: _selectedReadings,
+        onToggleReading: (_) {},
+        onSelectAll: (_) {},
+        onDeleteSelected: () {},
       );
     }
 
@@ -563,6 +592,10 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
             isPrinting: widget.isPrinting,
             onPrint: widget.onPrintSensor,
             isLoading: true,
+            selectedReadings: _selectedReadings,
+            onToggleReading: (_) {},
+            onSelectAll: (_) {},
+            onDeleteSelected: () {},
           );
         }
 
@@ -573,6 +606,24 @@ class _SensorHistoryCardState extends State<_SensorHistoryCard> {
           selectedPeriod: widget.selectedPeriod,
           isPrinting: widget.isPrinting,
           onPrint: widget.onPrintSensor,
+          selectedReadings: _selectedReadings,
+          onToggleReading: (timestamp) => setState(() {
+            if (_selectedReadings.contains(timestamp)) {
+              _selectedReadings.remove(timestamp);
+            } else {
+              _selectedReadings.add(timestamp);
+            }
+          }),
+          onSelectAll: (selectAll) => setState(() {
+            if (selectAll) {
+              _selectedReadings
+                ..clear()
+                ..addAll(readings.map((reading) => reading.timestamp));
+            } else {
+              _selectedReadings.clear();
+            }
+          }),
+          onDeleteSelected: () => _deleteSelectedReadings(readings),
         );
       },
     );
@@ -603,6 +654,7 @@ class _EquipmentHistoryCard extends StatefulWidget {
 
 class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
   Stream<List<EquipmentEvent>>? _eventsStream;
+  final Set<DateTime> _selectedEvents = <DateTime>{};
 
   @override
   void initState() {
@@ -617,8 +669,30 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
         oldWidget.selectedDate != widget.selectedDate ||
         oldWidget.expanded != widget.expanded ||
         oldWidget.historyService != widget.historyService) {
+      _selectedEvents.clear();
       _refreshEventsStream();
     }
+  }
+
+  Future<void> _deleteSelectedEvents(List<EquipmentEvent> events) async {
+    if (_selectedEvents.isEmpty) return;
+    final timestamps = List<DateTime>.from(_selectedEvents);
+    await widget.historyService.deleteEquipmentEvents(
+      equipment: widget.equipment,
+      timestamps: timestamps,
+    );
+    if (!mounted) return;
+    setState(() {
+      _selectedEvents.clear();
+      _refreshEventsStream();
+    });
+    ScaffoldMessenger.of(context).showSnackBar(
+      SnackBar(
+        content: Text(
+          '${timestamps.length} selected history ${timestamps.length == 1 ? 'record' : 'records'} deleted',
+        ),
+      ),
+    );
   }
 
   void _refreshEventsStream() {
@@ -638,6 +712,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final equipment = widget.equipment;
     return Material(
       color: AppColors.surface,
@@ -683,7 +758,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
                         children: [
                           Text(
                             equipment.name,
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textPrimary,
                               fontSize: 14,
                               fontWeight: FontWeight.w700,
@@ -697,7 +772,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
                           Text(
                             'Activity · ${equipment.activeState} / '
                             '${equipment.inactiveState}',
-                            style: const TextStyle(
+                            style: TextStyle(
                               color: AppColors.textSecondary,
                               fontSize: 11,
                             ),
@@ -709,7 +784,7 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
                     AnimatedRotation(
                       turns: widget.expanded ? 0.5 : 0,
                       duration: const Duration(milliseconds: 220),
-                      child: const Icon(
+                      child: Icon(
                         Icons.expand_more_rounded,
                         color: AppColors.textSecondary,
                       ),
@@ -740,6 +815,10 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
         events: const [],
         selectedPeriod: widget.selectedPeriod,
         selectedDate: widget.selectedDate,
+        selectedEvents: _selectedEvents,
+        onToggleEvent: (_) {},
+        onSelectAll: (_) {},
+        onDeleteSelected: () {},
       );
     }
 
@@ -768,6 +847,29 @@ class _EquipmentHistoryCardState extends State<_EquipmentHistoryCard> {
           selectedPeriod: widget.selectedPeriod,
           selectedDate: widget.selectedDate,
           isLoading: isLoading,
+          selectedEvents: _selectedEvents,
+          onToggleEvent: (timestamp) => setState(() {
+            if (_selectedEvents.contains(timestamp)) {
+              _selectedEvents.remove(timestamp);
+            } else {
+              _selectedEvents.add(timestamp);
+            }
+          }),
+          onSelectAll: (selectAll) => setState(() {
+            if (selectAll) {
+              _selectedEvents
+                ..clear()
+                ..addAll(
+                  (snapshot.data ?? const <EquipmentEvent>[]).map(
+                    (event) => event.timestamp,
+                  ),
+                );
+            } else {
+              _selectedEvents.clear();
+            }
+          }),
+          onDeleteSelected: () =>
+              _deleteSelectedEvents(snapshot.data ?? const <EquipmentEvent>[]),
         );
       },
     );
@@ -780,27 +882,36 @@ class _ExpandedEquipmentHistory extends StatelessWidget {
   final String selectedPeriod;
   final DateTime selectedDate;
   final bool isLoading;
+  final Set<DateTime> selectedEvents;
+  final ValueChanged<DateTime> onToggleEvent;
+  final ValueChanged<bool> onSelectAll;
+  final VoidCallback onDeleteSelected;
 
   const _ExpandedEquipmentHistory({
     required this.equipment,
     required this.events,
     required this.selectedPeriod,
     required this.selectedDate,
+    required this.selectedEvents,
+    required this.onToggleEvent,
+    required this.onSelectAll,
+    required this.onDeleteSelected,
     this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 14),
           Text(
             '${equipment.name} activity · ${_rangeDescription(selectedPeriod, selectedDate)}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -813,22 +924,51 @@ class _ExpandedEquipmentHistory extends StatelessWidget {
             isLoading: isLoading,
           ),
           const SizedBox(height: 18),
-          const Text(
-            'Activity records',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Activity records',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (selectedEvents.isNotEmpty)
+                IconButton(
+                  tooltip: 'Delete selected',
+                  onPressed: onDeleteSelected,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                ),
+              TextButton(
+                onPressed: events.isEmpty
+                    ? null
+                    : () => onSelectAll(
+                          selectedEvents.length != events.length,
+                        ),
+                child: Text(
+                  selectedEvents.length == events.length && events.isNotEmpty
+                      ? 'Clear'
+                      : 'Select all',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 9),
           if (isLoading)
-            const Text(
+            Text(
               'Loading activity…',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             )
           else if (events.isEmpty)
-            const Text(
+            Text(
               'No Data Available',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             )
@@ -839,6 +979,8 @@ class _ExpandedEquipmentHistory extends StatelessWidget {
                 child: _EquipmentEventRecord(
                   equipment: equipment,
                   event: event,
+                  selected: selectedEvents.contains(event.timestamp),
+                  onChanged: () => onToggleEvent(event.timestamp),
                 ),
               ),
             ),
@@ -861,6 +1003,7 @@ class _EquipmentActivityChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.fromLTRB(8, 12, 8, 8),
       decoration: BoxDecoration(
@@ -876,7 +1019,7 @@ class _EquipmentActivityChart extends StatelessWidget {
             child: Text(
               'Activity state · ${equipment.activeState} / '
               '${equipment.inactiveState}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -892,7 +1035,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isLoading)
-                          const SizedBox(
+                          SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
@@ -901,7 +1044,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                             ),
                           )
                         else
-                          const Icon(
+                          Icon(
                             Icons.show_chart_rounded,
                             color: AppColors.textSecondary,
                             size: 26,
@@ -909,7 +1052,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           isLoading ? 'Loading activity…' : 'No Data Available',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -944,7 +1087,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                       ),
                       gridData: FlGridData(
                         drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) => const FlLine(
+                        getDrawingHorizontalLine: (value) => FlLine(
                           color: AppColors.border,
                           strokeWidth: 1,
                         ),
@@ -972,7 +1115,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                                   value.toInt() == 1
                                       ? equipment.activeState
                                       : equipment.inactiveState,
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 9,
                                   ),
@@ -997,7 +1140,7 @@ class _EquipmentActivityChart extends StatelessWidget {
                                 meta: meta,
                                 child: Text(
                                   _formatAxisDate(events[index].timestamp),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 9,
                                   ),
@@ -1038,11 +1181,19 @@ class _EquipmentActivityChart extends StatelessWidget {
 class _EquipmentEventRecord extends StatelessWidget {
   final MonitoredEquipment equipment;
   final EquipmentEvent event;
+  final bool selected;
+  final VoidCallback onChanged;
 
-  const _EquipmentEventRecord({required this.equipment, required this.event});
+  const _EquipmentEventRecord({
+    required this.equipment,
+    required this.event,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final isActive = event.state == equipment.activeState;
     final color = isActive ? AppColors.primary : AppColors.textSecondary;
 
@@ -1055,12 +1206,20 @@ class _EquipmentEventRecord extends StatelessWidget {
       ),
       child: Row(
         children: [
+          Checkbox(
+            value: selected,
+            onChanged: (_) => onChanged(),
+            visualDensity: VisualDensity.compact,
+            side: BorderSide(color: AppColors.border),
+            activeColor: AppColors.primary,
+          ),
+          const SizedBox(width: 6),
           Icon(Icons.schedule_rounded, color: AppColors.primary, size: 18),
           const SizedBox(width: 9),
           Expanded(
             child: Text(
               _formatDateTime(event.timestamp),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -1094,6 +1253,10 @@ class _ExpandedSensorHistory extends StatelessWidget {
   final bool isPrinting;
   final VoidCallback onPrint;
   final bool isLoading;
+  final Set<DateTime> selectedReadings;
+  final ValueChanged<DateTime> onToggleReading;
+  final ValueChanged<bool> onSelectAll;
+  final VoidCallback onDeleteSelected;
 
   const _ExpandedSensorHistory({
     required this.sensor,
@@ -1101,24 +1264,29 @@ class _ExpandedSensorHistory extends StatelessWidget {
     required this.selectedPeriod,
     required this.isPrinting,
     required this.onPrint,
+    required this.selectedReadings,
+    required this.onToggleReading,
+    required this.onSelectAll,
+    required this.onDeleteSelected,
     this.isLoading = false,
   });
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Column(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
-          const Divider(height: 1, color: AppColors.border),
+          Divider(height: 1, color: AppColors.border),
           const SizedBox(height: 14),
           Row(
             children: [
               Expanded(
                 child: Text(
                   '${sensor.name} · ${sensor.unit}',
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 13,
                     fontWeight: FontWeight.w700,
@@ -1138,7 +1306,7 @@ class _ExpandedSensorHistory extends StatelessWidget {
           ),
           const SizedBox(height: 4),
           if (readings.isEmpty)
-            const Text(
+            Text(
               'No Data Available',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
             )
@@ -1147,7 +1315,7 @@ class _ExpandedSensorHistory extends StatelessWidget {
               '${_rangeDescription(selectedPeriod, readings.first.timestamp)}'
               ' · Latest in period: ${_formatValue(readings.last.value)} '
               '${readings.last.unit}',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -1159,17 +1327,47 @@ class _ExpandedSensorHistory extends StatelessWidget {
             isLoading: isLoading,
           ),
           const SizedBox(height: 18),
-          const Text(
-            'Historical records',
-            style: TextStyle(
-              color: AppColors.textPrimary,
-              fontSize: 15,
-              fontWeight: FontWeight.w700,
-            ),
+          Row(
+            children: [
+              Expanded(
+                child: Text(
+                  'Historical records',
+                  style: TextStyle(
+                    color: AppColors.textPrimary,
+                    fontSize: 15,
+                    fontWeight: FontWeight.w700,
+                  ),
+                ),
+              ),
+              if (selectedReadings.isNotEmpty)
+                IconButton(
+                  tooltip: 'Delete selected',
+                  onPressed: onDeleteSelected,
+                  icon: Icon(
+                    Icons.delete_outline_rounded,
+                    color: AppColors.danger,
+                    size: 20,
+                  ),
+                ),
+              TextButton(
+                onPressed: readings.isEmpty
+                    ? null
+                    : () => onSelectAll(
+                          selectedReadings.length != readings.length,
+                        ),
+                child: Text(
+                  selectedReadings.length == readings.length &&
+                          readings.isNotEmpty
+                      ? 'Clear'
+                      : 'Select all',
+                  style: const TextStyle(fontSize: 12),
+                ),
+              ),
+            ],
           ),
           const SizedBox(height: 9),
           if (readings.isEmpty)
-            const Text(
+            Text(
               'No Data Available',
               style: TextStyle(color: AppColors.textSecondary, fontSize: 12),
             )
@@ -1177,7 +1375,11 @@ class _ExpandedSensorHistory extends StatelessWidget {
             ...readings.reversed.map(
               (reading) => Padding(
                 padding: const EdgeInsets.only(bottom: 8),
-                child: _ReadingRecord(reading: reading),
+                child: _ReadingRecord(
+                  reading: reading,
+                  selected: selectedReadings.contains(reading.timestamp),
+                  onChanged: () => onToggleReading(reading.timestamp),
+                ),
               ),
             ),
         ],
@@ -1199,6 +1401,7 @@ class _SensorChart extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final values = readings.map((reading) => reading.value).toList();
     final minValue = values.isEmpty
         ? 0.0
@@ -1225,7 +1428,7 @@ class _SensorChart extends StatelessWidget {
             padding: const EdgeInsets.only(left: 8),
             child: Text(
               'Trend (${sensor.unit})',
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
                 fontWeight: FontWeight.w600,
@@ -1241,7 +1444,7 @@ class _SensorChart extends StatelessWidget {
                       mainAxisSize: MainAxisSize.min,
                       children: [
                         if (isLoading)
-                          const SizedBox(
+                          SizedBox(
                             width: 20,
                             height: 20,
                             child: CircularProgressIndicator(
@@ -1250,7 +1453,7 @@ class _SensorChart extends StatelessWidget {
                             ),
                           )
                         else
-                          const Icon(
+                          Icon(
                             Icons.show_chart_rounded,
                             color: AppColors.textSecondary,
                             size: 26,
@@ -1258,7 +1461,7 @@ class _SensorChart extends StatelessWidget {
                         const SizedBox(height: 8),
                         Text(
                           isLoading ? 'Loading readings…' : 'No Data Available',
-                          style: const TextStyle(
+                          style: TextStyle(
                             color: AppColors.textSecondary,
                             fontSize: 12,
                             fontWeight: FontWeight.w600,
@@ -1293,7 +1496,7 @@ class _SensorChart extends StatelessWidget {
                       ),
                       gridData: FlGridData(
                         drawVerticalLine: false,
-                        getDrawingHorizontalLine: (value) => const FlLine(
+                        getDrawingHorizontalLine: (value) => FlLine(
                           color: AppColors.border,
                           strokeWidth: 1,
                         ),
@@ -1314,7 +1517,7 @@ class _SensorChart extends StatelessWidget {
                               meta: meta,
                               child: Text(
                                 _formatValue(value),
-                                style: const TextStyle(
+                                style: TextStyle(
                                   color: AppColors.textSecondary,
                                   fontSize: 9,
                                 ),
@@ -1338,7 +1541,7 @@ class _SensorChart extends StatelessWidget {
                                 meta: meta,
                                 child: Text(
                                   _formatAxisDate(readings[index].timestamp),
-                                  style: const TextStyle(
+                                  style: TextStyle(
                                     color: AppColors.textSecondary,
                                     fontSize: 9,
                                   ),
@@ -1385,11 +1588,18 @@ class _SensorChart extends StatelessWidget {
 
 class _ReadingRecord extends StatelessWidget {
   final SensorReading reading;
+  final bool selected;
+  final VoidCallback onChanged;
 
-  const _ReadingRecord({required this.reading});
+  const _ReadingRecord({
+    required this.reading,
+    required this.selected,
+    required this.onChanged,
+  });
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 12, vertical: 11),
       decoration: BoxDecoration(
@@ -1399,7 +1609,15 @@ class _ReadingRecord extends StatelessWidget {
       ),
       child: Row(
         children: [
-          const Icon(
+          Checkbox(
+            value: selected,
+            onChanged: (_) => onChanged(),
+            visualDensity: VisualDensity.compact,
+            side: BorderSide(color: AppColors.border),
+            activeColor: AppColors.primary,
+          ),
+          const SizedBox(width: 6),
+          Icon(
             Icons.schedule_rounded,
             color: AppColors.primary,
             size: 18,
@@ -1408,7 +1626,7 @@ class _ReadingRecord extends StatelessWidget {
           Expanded(
             child: Text(
               _formatDateTime(reading.timestamp),
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -1416,7 +1634,7 @@ class _ReadingRecord extends StatelessWidget {
           ),
           Text(
             '${_formatValue(reading.value)} ${reading.unit}',
-            style: const TextStyle(
+            style: TextStyle(
               color: AppColors.textPrimary,
               fontSize: 13,
               fontWeight: FontWeight.w700,
@@ -1441,11 +1659,12 @@ class _StatusText extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Row(
       mainAxisSize: MainAxisSize.min,
       children: [
         if (showProgress) ...[
-          const SizedBox(
+          SizedBox(
             width: 12,
             height: 12,
             child: CircularProgressIndicator(
@@ -1485,6 +1704,7 @@ class _InlineMessage extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Padding(
       padding: const EdgeInsets.fromLTRB(16, 0, 16, 16),
       child: Container(
@@ -1501,7 +1721,7 @@ class _InlineMessage extends StatelessWidget {
             Text(
               title,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textPrimary,
                 fontSize: 14,
                 fontWeight: FontWeight.w700,
@@ -1511,7 +1731,7 @@ class _InlineMessage extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.textSecondary,
                 fontSize: 11,
               ),
@@ -1532,6 +1752,7 @@ class _DashboardNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.all(14),
       decoration: BoxDecoration(
@@ -1545,7 +1766,7 @@ class _DashboardNotice extends StatelessWidget {
           Expanded(
             child: Text(
               message,
-              style: const TextStyle(
+              style: TextStyle(
                 color: AppColors.primaryDark,
                 fontSize: 13,
               ),

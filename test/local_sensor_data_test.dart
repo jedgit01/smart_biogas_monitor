@@ -30,5 +30,14 @@ void main() {
     await tester.pumpAndSettle();
     expect(find.textContaining('Local mock history'), findsOneWidget);
     expect(find.text('Sensor History'), findsOneWidget);
+
+    await tester.tap(find.text('Temperature'));
+    await tester.pumpAndSettle();
+    expect(find.text('Select all'), findsOneWidget);
+
+    await tester.tap(find.text('Select all'));
+    await tester.pumpAndSettle();
+    expect(find.byTooltip('Delete selected'), findsOneWidget);
+    expect(find.text('Clear'), findsOneWidget);
   });
 }

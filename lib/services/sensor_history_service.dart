@@ -27,6 +27,16 @@ abstract interface class SensorHistoryRepository {
     required String state,
     required DateTime timestamp,
   });
+
+  Future<void> deleteSensorReadings({
+    required String sensorId,
+    required List<DateTime> timestamps,
+  });
+
+  Future<void> deleteEquipmentEvents({
+    required MonitoredEquipment equipment,
+    required List<DateTime> timestamps,
+  });
 }
 
 class LocalMockSensorHistoryRepository implements SensorHistoryRepository {
@@ -154,6 +164,28 @@ class LocalMockSensorHistoryRepository implements SensorHistoryRepository {
     );
     _equipmentEvents[equipment.id]!.sort(
       (first, second) => first.timestamp.compareTo(second.timestamp),
+    );
+  }
+
+  @override
+  Future<void> deleteSensorReadings({
+    required String sensorId,
+    required List<DateTime> timestamps,
+  }) async {
+    final timestampsToDelete = timestamps.toSet();
+    _readings[sensorId]?.removeWhere(
+      (reading) => timestampsToDelete.contains(reading.timestamp),
+    );
+  }
+
+  @override
+  Future<void> deleteEquipmentEvents({
+    required MonitoredEquipment equipment,
+    required List<DateTime> timestamps,
+  }) async {
+    final timestampsToDelete = timestamps.toSet();
+    _equipmentEvents[equipment.id]?.removeWhere(
+      (event) => timestampsToDelete.contains(event.timestamp),
     );
   }
 }
