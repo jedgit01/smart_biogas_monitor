@@ -8,6 +8,7 @@ class SensorCalibrationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Sensor Calibration')),
       body: SafeArea(
@@ -17,7 +18,7 @@ class SensorCalibrationScreen extends StatelessWidget {
           children: [
             const _CalibrationNotice(),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Sensors',
               style: TextStyle(
                 fontSize: 18,
@@ -31,7 +32,7 @@ class SensorCalibrationScreen extends StatelessWidget {
               const SizedBox(height: 12),
             ],
             const SizedBox(height: 16),
-            const Text(
+            Text(
               'Calibration History',
               style: TextStyle(
                 fontSize: 18,
@@ -53,6 +54,7 @@ class _CalibrationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(16),
@@ -61,7 +63,7 @@ class _CalibrationNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: AppColors.primary),
@@ -90,6 +92,7 @@ class _SensorCalibrationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       key: ValueKey('calibration-sensor-${sensor.id}'),
       child: Padding(
@@ -106,7 +109,7 @@ class _SensorCalibrationCard extends StatelessWidget {
                     color: AppColors.primaryLight,
                     borderRadius: BorderRadius.circular(12),
                   ),
-                  child: const Icon(
+                  child: Icon(
                     Icons.sensors_rounded,
                     color: AppColors.primary,
                   ),
@@ -118,7 +121,7 @@ class _SensorCalibrationCard extends StatelessWidget {
                     children: [
                       Text(
                         sensor.name,
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 15,
                           fontWeight: FontWeight.w600,
                           color: AppColors.textPrimary,
@@ -127,7 +130,7 @@ class _SensorCalibrationCard extends StatelessWidget {
                       const SizedBox(height: 4),
                       Text(
                         'Sensor type: ${sensor.type}',
-                        style: const TextStyle(
+                        style: TextStyle(
                           fontSize: 12,
                           color: AppColors.textSecondary,
                         ),
@@ -135,7 +138,7 @@ class _SensorCalibrationCard extends StatelessWidget {
                     ],
                   ),
                 ),
-                const Icon(
+                Icon(
                   Icons.schedule_rounded,
                   color: AppColors.textSecondary,
                 ),
@@ -198,13 +201,14 @@ class _CalibrationDetail extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Row(
       crossAxisAlignment: CrossAxisAlignment.start,
       children: [
         Expanded(
           child: Text(
             label,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               color: AppColors.textSecondary,
             ),
@@ -215,7 +219,7 @@ class _CalibrationDetail extends StatelessWidget {
           child: Text(
             value,
             textAlign: TextAlign.end,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 12,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -232,6 +236,7 @@ class _EmptyCalibrationHistory extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -240,7 +245,7 @@ class _EmptyCalibrationHistory extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Column(
+      child: Column(
         children: [
           Icon(Icons.history_rounded, size: 30, color: AppColors.textSecondary),
           SizedBox(height: 8),

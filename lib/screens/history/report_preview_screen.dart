@@ -24,6 +24,7 @@ class ReportPreviewScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final reportName = onlySensor == null
         ? 'smart-biogas-sensor-report.pdf'
         : 'smart-biogas-${onlySensor!.id}-report.pdf';
@@ -46,7 +47,7 @@ class ReportPreviewScreen extends StatelessWidget {
         allowSharing: true,
         canDebug: false,
         maxPageWidth: 760,
-        loadingWidget: const Center(
+        loadingWidget: Center(
           child: CircularProgressIndicator(color: AppColors.primary),
         ),
         onError: (context, error) => Center(
@@ -55,7 +56,7 @@ class ReportPreviewScreen extends StatelessWidget {
             child: Text(
               'Unable to preview this report: $error',
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
           ),
         ),

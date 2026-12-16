@@ -150,11 +150,12 @@ class _SafetyThresholdsScreenState extends State<SafetyThresholdsScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Safety Thresholds')),
       body: SafeArea(
         child: _isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
@@ -166,7 +167,7 @@ class _SafetyThresholdsScreenState extends State<SafetyThresholdsScreen> {
                   children: [
                     const _ThresholdNotice(),
                     const SizedBox(height: 22),
-                    const Text(
+                    Text(
                       'Sensor limits',
                       style: TextStyle(
                         fontSize: 18,
@@ -214,6 +215,7 @@ class _ThresholdNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -221,7 +223,7 @@ class _ThresholdNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Text(
+      child: Text(
         'Local settings only. Limits are blank until you configure them. '
         'Saved values do not evaluate readings or generate alerts.',
         style: TextStyle(
@@ -251,6 +253,7 @@ class _ThresholdCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -259,7 +262,7 @@ class _ThresholdCard extends StatelessWidget {
           children: [
             Text(
               sensor.name,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -268,7 +271,7 @@ class _ThresholdCard extends StatelessWidget {
             const SizedBox(height: 4),
             Text(
               'Unit: ${sensor.unit}',
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 12,
                 color: AppColors.textSecondary,
               ),
@@ -327,6 +330,7 @@ class _LoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -336,7 +340,7 @@ class _LoadError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),

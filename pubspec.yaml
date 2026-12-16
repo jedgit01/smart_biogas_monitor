@@ -40,6 +40,7 @@ dependencies:
   cupertino_icons: ^1.0.8
   firebase_core: ^5.1.0
   firebase_auth: ^7.0.1
+  shared_preferences: ^2.5.4
   app_links: ^7.2.2
   fl_chart: ^1.1.1
   pdf: ^3.13.1
@@ -106,5 +107,5 @@ flutter_launcher_icons:
   ios: false
   image_path: "assets/images/app_icon.png"
   min_sdk_android: 21
-  adaptive_icon_background: "#FFFFFF"
+  adaptive_icon_background: "#174532"
   adaptive_icon_foreground: "assets/images/app_icon.png"

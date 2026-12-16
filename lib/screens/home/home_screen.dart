@@ -7,15 +7,23 @@ import '../../widgets/status_badge.dart';
 import '../../widgets/sensor_card.dart';
 import '../../widgets/device_status_card.dart';
 
-class HomeScreen extends StatelessWidget {
+class HomeScreen extends StatefulWidget {
   final SensorHistoryRepository? historyRepository;
 
   const HomeScreen({super.key, this.historyRepository});
 
   @override
+  State<HomeScreen> createState() => _HomeScreenState();
+}
+
+class _HomeScreenState extends State<HomeScreen> {
+  int _refreshTurns = 0;
+
+  @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     final repository =
-        historyRepository ?? LocalMockSensorHistoryRepository.instance;
+        widget.historyRepository ?? LocalMockSensorHistoryRepository.instance;
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -30,7 +38,7 @@ class HomeScreen extends StatelessWidget {
                     child: Column(
                       crossAxisAlignment: CrossAxisAlignment.start,
                       children: [
-                        const Text(
+                        Text(
                           'Smart Biogas Monitor',
                           style: TextStyle(
                             fontSize: 22,
@@ -39,7 +47,7 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                         const SizedBox(height: 5),
-                        const Text(
+                        Text(
                           'System Overview',
                           style: TextStyle(
                             fontSize: 14,
@@ -47,6 +55,21 @@ class HomeScreen extends StatelessWidget {
                           ),
                         ),
                       ],
+                    ),
+                  ),
+                  IconButton(
+                    key: const ValueKey('home-refresh-button'),
+                    tooltip: 'Refresh data',
+                    onPressed: () => setState(() => _refreshTurns++),
+                    icon: AnimatedRotation(
+                      key: const ValueKey('home-refresh-animation'),
+                      turns: _refreshTurns.toDouble(),
+                      duration: const Duration(milliseconds: 600),
+                      curve: Curves.easeInOut,
+                      child: Icon(
+                        Icons.refresh_rounded,
+                        color: AppColors.primary,
+                      ),
                     ),
                   ),
                   Image.asset(
@@ -68,7 +91,7 @@ class HomeScreen extends StatelessWidget {
                   borderRadius: BorderRadius.circular(12),
                   border: Border.all(color: AppColors.border),
                 ),
-                child: const Text(
+                child: Text(
                   'LOCAL MOCK DATA — sensor values shown here are samples, not live readings.',
                   style: TextStyle(fontSize: 12, color: AppColors.textPrimary),
                 ),
@@ -80,18 +103,18 @@ class HomeScreen extends StatelessWidget {
                 width: double.infinity,
                 padding: const EdgeInsets.all(18),
                 decoration: BoxDecoration(
-                  color: const Color(0xFFFFF7E6),
+                  color: AppColors.goldLight,
                   borderRadius: BorderRadius.circular(18),
-                  border: Border.all(color: const Color(0xFFFDE3AE)),
+                  border: Border.all(color: AppColors.goldBorder),
                 ),
-                child: const Column(
+                child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
                     Row(
                       children: [
                         Icon(
                           Icons.shield_rounded,
-                          color: Color(0xFFD97706),
+                          color: AppColors.gold,
                           size: 25,
                         ),
                         SizedBox(width: 10),
@@ -111,7 +134,10 @@ class HomeScreen extends StatelessWidget {
                     SizedBox(height: 12),
                     Text(
                       'Waiting for sensor readings to verify system safety.',
-                      style: TextStyle(fontSize: 13, color: Color(0xFF92400E)),
+                      style: TextStyle(
+                        fontSize: 13,
+                        color: AppColors.primaryDark,
+                      ),
                     ),
                   ],
                 ),
@@ -130,7 +156,7 @@ class HomeScreen extends StatelessWidget {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.eco_rounded,
@@ -149,7 +175,7 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 14),
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.wifi_off_rounded,
@@ -170,7 +196,7 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Check the power and network connection of your digester.',
                       style: TextStyle(
                         fontSize: 12,
@@ -183,7 +209,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Sensor Monitoring',
                 style: TextStyle(
                   fontSize: 18,
@@ -192,7 +218,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              const Text(
+              Text(
                 'Sample environmental readings',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -249,7 +275,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 28),
 
-              const Text(
+              Text(
                 'Device Monitoring',
                 style: TextStyle(
                   fontSize: 18,
@@ -258,7 +284,7 @@ class HomeScreen extends StatelessWidget {
                 ),
               ),
               const SizedBox(height: 5),
-              const Text(
+              Text(
                 'Current operating status of devices',
                 style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
               ),
@@ -296,6 +322,7 @@ class _TemperatureSensorCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return StreamBuilder<SensorReading?>(
       stream: repository.watchLatest('temperature'),
       builder: (context, snapshot) {
@@ -330,6 +357,7 @@ class _LastUpdatedCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return StreamBuilder<SensorReading?>(
       stream: repository.watchLatest('temperature'),
       builder: (context, snapshot) {
@@ -347,12 +375,12 @@ class _LastUpdatedCard extends StatelessWidget {
           ),
           child: Row(
             children: [
-              const Icon(Icons.access_time_rounded, color: AppColors.primary),
+              Icon(Icons.access_time_rounded, color: AppColors.primary),
               const SizedBox(width: 10),
               Expanded(
                 child: Text(
                   label,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 13,
                     color: AppColors.primaryDark,
                     fontWeight: FontWeight.w500,
@@ -381,6 +409,7 @@ class _DigesterLevelCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       width: double.infinity,
       padding: const EdgeInsets.all(18),
@@ -407,14 +436,14 @@ class _DigesterLevelCard extends StatelessWidget {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(12),
                 ),
-                child: const Icon(
+                child: Icon(
                   Icons.water_drop_rounded,
                   color: AppColors.primary,
                   size: 23,
                 ),
               ),
               const SizedBox(width: 12),
-              const Expanded(
+              Expanded(
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
@@ -441,7 +470,7 @@ class _DigesterLevelCard extends StatelessWidget {
             ],
           ),
           const SizedBox(height: 18),
-          const Row(
+          Row(
             crossAxisAlignment: CrossAxisAlignment.baseline,
             textBaseline: TextBaseline.alphabetic,
             children: [
@@ -484,7 +513,7 @@ class _DigesterLevelCard extends StatelessWidget {
             ),
           ),
           const SizedBox(height: 7),
-          const Text(
+          Text(
             'Level indicator unavailable',
             style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
           ),

@@ -10,6 +10,7 @@ class HomeScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       body: SafeArea(
         child: SingleChildScrollView(
@@ -18,7 +19,7 @@ class HomeScreen extends StatelessWidget {
             crossAxisAlignment: CrossAxisAlignment.start,
             children: [
               // Header
-              const Text(
+              Text(
                 'Smart Biogas Monitor',
                 style: TextStyle(
                   fontSize: 23,
@@ -29,7 +30,7 @@ class HomeScreen extends StatelessWidget {
 
               const SizedBox(height: 6),
 
-              const Text(
+              Text(
                 'System Overview',
                 style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
               ),
@@ -56,7 +57,7 @@ class HomeScreen extends StatelessWidget {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Row(
+                    Row(
                       children: [
                         Icon(
                           Icons.wifi_off_rounded,
@@ -77,7 +78,7 @@ class HomeScreen extends StatelessWidget {
                       ],
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Waiting for ESP32 connection',
                       style: TextStyle(
                         fontSize: 12,
@@ -91,7 +92,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 26),
 
               // Sensor Monitoring
-              const Text(
+              Text(
                 'Sensor Monitoring',
                 style: TextStyle(
                   fontSize: 18,
@@ -144,7 +145,7 @@ class HomeScreen extends StatelessWidget {
               const SizedBox(height: 26),
 
               // Device Monitoring
-              const Text(
+              Text(
                 'Device Monitoring',
                 style: TextStyle(
                   fontSize: 18,
@@ -179,7 +180,7 @@ class HomeScreen extends StatelessWidget {
                   color: AppColors.primaryLight,
                   borderRadius: BorderRadius.circular(14),
                 ),
-                child: const Row(
+                child: Row(
                   children: [
                     Icon(Icons.access_time_rounded, color: AppColors.primary),
                     SizedBox(width: 10),

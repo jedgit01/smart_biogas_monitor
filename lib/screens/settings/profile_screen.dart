@@ -79,11 +79,12 @@ class _ProfileScreenState extends State<ProfileScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Profile')),
       body: SafeArea(
         child: _isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
@@ -93,7 +94,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                 child: ListView(
                   padding: const EdgeInsets.all(20),
                   children: [
-                    const Text(
+                    Text(
                       'Local demo profile',
                       style: TextStyle(
                         fontSize: 14,
@@ -137,7 +138,7 @@ class _ProfileScreenState extends State<ProfileScreen> {
                       ),
                     ),
                     const SizedBox(height: 12),
-                    const Text(
+                    Text(
                       'Profile changes are stored locally for this prototype; '
                       'they are not synchronized to a database.',
                       style: TextStyle(
@@ -182,6 +183,7 @@ class _ProfileValue extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return InputDecorator(
       decoration: InputDecoration(
         labelText: label,
@@ -201,6 +203,7 @@ class _ProfileLoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -210,7 +213,7 @@ class _ProfileLoadError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),

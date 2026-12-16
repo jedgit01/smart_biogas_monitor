@@ -2,6 +2,7 @@ import 'dart:async';
 
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
 import 'auth/login_screen.dart';
 
 class SplashScreen extends StatefulWidget {
@@ -44,20 +45,21 @@ class _SplashScreenState extends State<SplashScreen>
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
-      backgroundColor: Colors.white,
+      backgroundColor: AppColors.background,
       body: Center(
         child: Column(
           mainAxisAlignment: MainAxisAlignment.center,
           children: [
             Image.asset('assets/images/app_icon.png', width: 130, height: 130),
             const SizedBox(height: 24),
-            const Text(
+            Text(
               'Smart Biogas Monitor',
               style: TextStyle(
                 fontSize: 23,
                 fontWeight: FontWeight.bold,
-                color: Color(0xFF176B3A),
+                color: AppColors.primary,
               ),
             ),
             const SizedBox(height: 8),
@@ -73,8 +75,8 @@ class _SplashScreenState extends State<SplashScreen>
                 builder: (context, child) {
                   return LinearProgressIndicator(
                     value: null,
-                    backgroundColor: const Color(0xFFE5F2E9),
-                    color: const Color(0xFF269B50),
+                    backgroundColor: AppColors.primaryLight,
+                    color: AppColors.gold,
                     borderRadius: BorderRadius.circular(20),
                   );
                 },

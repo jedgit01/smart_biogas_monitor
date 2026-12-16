@@ -9,6 +9,7 @@ import '../calibration/sensor_calibration_screen.dart';
 import '../../services/account_service.dart';
 import '../../services/monitoring_preferences_service.dart';
 import '../../services/sensor_configuration_service.dart';
+import '../../services/theme_mode_service.dart';
 import 'about_application_screen.dart';
 import 'change_password_screen.dart';
 import 'notification_preferences_screen.dart';
@@ -23,6 +24,7 @@ class SettingsScreen extends StatelessWidget {
   final NotificationPreferencesService? notificationPreferencesService;
   final SafetyThresholdService? safetyThresholdService;
   final SensorConfigurationService? sensorConfigurationService;
+  final ThemeModeService? themeModeService;
 
   const SettingsScreen({
     super.key,
@@ -31,21 +33,27 @@ class SettingsScreen extends StatelessWidget {
     this.notificationPreferencesService,
     this.safetyThresholdService,
     this.sensorConfigurationService,
+    this.themeModeService,
   });
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
+    final themeMode = themeModeService ?? ThemeModeService.instance;
+
     return Scaffold(
       appBar: AppBar(title: const Text('Settings')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
+            Text(
               'Application Preferences',
               style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
             ),
             const SizedBox(height: 18),
+            _themeModeTile(context, themeMode),
+            const SizedBox(height: 24),
 
             _sectionTitle('ACCOUNT'),
             _settingsTile(
@@ -174,7 +182,7 @@ class SettingsScreen extends StatelessWidget {
 
             const SizedBox(height: 30),
 
-            const Center(
+            Center(
               child: Text(
                 'Smart Biogas Monitor',
                 style: TextStyle(
@@ -185,7 +193,7 @@ class SettingsScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 5),
-            const Center(
+            Center(
               child: Text(
                 'Version 1.0.0',
                 style: TextStyle(color: AppColors.textSecondary, fontSize: 11),
@@ -197,12 +205,82 @@ class SettingsScreen extends StatelessWidget {
     );
   }
 
+  Widget _themeModeTile(
+    BuildContext context,
+    ThemeModeService themeMode,
+  ) {
+    return AnimatedBuilder(
+      animation: themeMode,
+      builder: (context, _) {
+        return Container(
+          margin: const EdgeInsets.only(bottom: 10),
+          decoration: BoxDecoration(
+            borderRadius: BorderRadius.circular(14),
+            border: Border.all(color: AppColors.border),
+          ),
+          child: Material(
+            color: AppColors.surface,
+            borderRadius: BorderRadius.circular(14),
+            clipBehavior: Clip.antiAlias,
+            child: SwitchListTile(
+              key: const ValueKey('dark-mode-switch'),
+              value: themeMode.isDarkMode,
+              onChanged: (enabled) {
+                _setDarkMode(context, themeMode, enabled);
+              },
+              activeThumbColor: AppColors.gold,
+              contentPadding: const EdgeInsets.symmetric(
+                horizontal: 15,
+                vertical: 5,
+              ),
+              secondary: Icon(
+                Icons.dark_mode_outlined,
+                color: AppColors.primary,
+                size: 23,
+              ),
+              title: Text(
+                'Dark Mode',
+                style: TextStyle(
+                  fontSize: 14,
+                  fontWeight: FontWeight.w600,
+                  color: AppColors.textPrimary,
+                ),
+              ),
+              subtitle: Text(
+                'Use a darker appearance for the app',
+                style: TextStyle(
+                  fontSize: 11,
+                  color: AppColors.textSecondary,
+                ),
+              ),
+            ),
+          ),
+        );
+      },
+    );
+  }
+
+  Future<void> _setDarkMode(
+    BuildContext context,
+    ThemeModeService themeMode,
+    bool enabled,
+  ) async {
+    try {
+      await themeMode.setDarkMode(enabled);
+    } on Exception catch (error) {
+      if (!context.mounted) return;
+      ScaffoldMessenger.of(context).showSnackBar(
+        SnackBar(content: Text('Could not save appearance setting: $error')),
+      );
+    }
+  }
+
   Widget _sectionTitle(String title) {
     return Padding(
       padding: const EdgeInsets.only(bottom: 10),
       child: Text(
         title,
-        style: const TextStyle(
+        style: TextStyle(
           fontSize: 16,
           fontWeight: FontWeight.bold,
           color: AppColors.textPrimary,
@@ -237,7 +315,7 @@ class SettingsScreen extends StatelessWidget {
           leading: Icon(icon, color: iconColor ?? AppColors.primary, size: 23),
           title: Text(
             title,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
@@ -245,12 +323,12 @@ class SettingsScreen extends StatelessWidget {
           ),
           subtitle: Text(
             subtitle,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 11,
               color: AppColors.textSecondary,
             ),
           ),
-          trailing: const Icon(
+          trailing: Icon(
             Icons.chevron_right_rounded,
             color: AppColors.textSecondary,
           ),
@@ -297,7 +375,7 @@ class SettingsScreen extends StatelessWidget {
                   );
                 }
               },
-              child: const Text(
+              child: Text(
                 'Sign Out',
                 style: TextStyle(color: AppColors.danger),
               ),

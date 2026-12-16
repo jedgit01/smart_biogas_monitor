@@ -1,6 +1,8 @@
 import 'package:material_ui/material_ui.dart';
 import 'package:firebase_auth/firebase_auth.dart';
 
+import '../../theme/app_colors.dart';
+
 class ResetPasswordScreen extends StatefulWidget {
   final String oobCode;
 
@@ -75,14 +77,13 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
 
   @override
   Widget build(BuildContext context) {
-    const green = Color(0xFF2E7D32);
-
+    AppColors.syncBrightness(context);
     return Scaffold(
-      backgroundColor: const Color(0xFFF5F8F5),
+      backgroundColor: AppColors.background,
       appBar: AppBar(
         backgroundColor: Colors.transparent,
         elevation: 0,
-        foregroundColor: green,
+        foregroundColor: AppColors.primary,
         title: const Text('Reset Password'),
       ),
       body: SafeArea(
@@ -92,21 +93,26 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
             child: Container(
               padding: const EdgeInsets.all(24),
               decoration: BoxDecoration(
-                color: Colors.white,
+                color: AppColors.surface,
                 borderRadius: BorderRadius.circular(20),
+                border: Border.all(color: AppColors.border),
               ),
               child: Column(
                 crossAxisAlignment: CrossAxisAlignment.stretch,
                 children: [
-                  const Icon(Icons.lock_reset_rounded, size: 64, color: green),
+                  Icon(
+                    Icons.lock_reset_rounded,
+                    size: 64,
+                    color: AppColors.gold,
+                  ),
                   const SizedBox(height: 20),
-                  const Text(
+                  Text(
                     'Create New Password',
                     textAlign: TextAlign.center,
                     style: TextStyle(
                       fontSize: 23,
                       fontWeight: FontWeight.bold,
-                      color: Color(0xFF263A2A),
+                      color: AppColors.textPrimary,
                     ),
                   ),
                   const SizedBox(height: 10),
@@ -175,8 +181,8 @@ class _ResetPasswordScreenState extends State<ResetPasswordScreen> {
                     child: ElevatedButton(
                       onPressed: _isLoading ? null : _resetPassword,
                       style: ElevatedButton.styleFrom(
-                        backgroundColor: green,
-                        foregroundColor: Colors.white,
+                        backgroundColor: AppColors.primary,
+                        foregroundColor: AppColors.surface,
                         shape: RoundedRectangleBorder(
                           borderRadius: BorderRadius.circular(12),
                         ),

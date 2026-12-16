@@ -10,6 +10,7 @@ import 'package:app_links/app_links.dart';
 import 'screens/splash_screen.dart';
 import 'firebase_options.dart';
 import 'theme/app_theme.dart';
+import 'services/theme_mode_service.dart';
 import 'screens/auth/login_screen.dart';
 import 'screens/auth/reset_password_screen.dart';
 
@@ -18,6 +19,7 @@ final GlobalKey<NavigatorState> navigatorKey = GlobalKey<NavigatorState>();
 Future<void> main() async {
   WidgetsFlutterBinding.ensureInitialized();
 
+  await ThemeModeService.instance.load();
   await Firebase.initializeApp(options: DefaultFirebaseOptions.currentPlatform);
 
   runApp(const SmartBiogasApp());
@@ -162,18 +164,28 @@ class _SmartBiogasAppState extends State<SmartBiogasApp> {
 
   @override
   Widget build(BuildContext context) {
-    return MaterialApp(
-      navigatorKey: navigatorKey,
-      title: 'Smart Biogas Monitor',
-      debugShowCheckedModeBanner: false,
-      theme: AppTheme.lightTheme,
-      localizationsDelegates: const [
-        GlobalMaterialLocalizations.delegate,
-        GlobalWidgetsLocalizations.delegate,
-        GlobalCupertinoLocalizations.delegate,
-      ],
-      supportedLocales: const [Locale('en')],
-      home: const SplashScreen(),
+    final themeModeService = ThemeModeService.instance;
+    return AnimatedBuilder(
+      animation: themeModeService,
+      builder: (context, _) {
+        return MaterialApp(
+          navigatorKey: navigatorKey,
+          title: 'Smart Biogas Monitor',
+          debugShowCheckedModeBanner: false,
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: themeModeService.isDarkMode
+              ? ThemeMode.dark
+              : ThemeMode.light,
+          localizationsDelegates: const [
+            GlobalMaterialLocalizations.delegate,
+            GlobalWidgetsLocalizations.delegate,
+            GlobalCupertinoLocalizations.delegate,
+          ],
+          supportedLocales: const [Locale('en')],
+          home: const SplashScreen(),
+        );
+      },
     );
   }
 }

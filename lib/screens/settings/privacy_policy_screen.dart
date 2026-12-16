@@ -7,6 +7,7 @@ class PrivacyPolicyScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Privacy Policy')),
       body: SafeArea(
@@ -93,6 +94,7 @@ class _PolicyNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -100,7 +102,7 @@ class _PolicyNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Text(
+      child: Text(
         'Privacy information for Smart Biogas Monitor. The project operator '
         'should review and adapt this notice to its actual deployment and '
         'applicable privacy requirements.',
@@ -122,6 +124,7 @@ class _PolicySection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -130,7 +133,7 @@ class _PolicySection extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -141,7 +144,7 @@ class _PolicySection extends StatelessWidget {
               if (index > 0) const SizedBox(height: 8),
               Text(
                 paragraphs[index],
-                style: const TextStyle(
+                style: TextStyle(
                   fontSize: 13,
                   height: 1.5,
                   color: AppColors.textSecondary,

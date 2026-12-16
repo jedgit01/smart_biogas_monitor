@@ -80,11 +80,12 @@ class _NotificationPreferencesScreenState
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Notification Preferences')),
       body: SafeArea(
         child: _isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
@@ -94,7 +95,7 @@ class _NotificationPreferencesScreenState
                 children: [
                   const _NotificationNotice(),
                   const SizedBox(height: 22),
-                  const Text(
+                  Text(
                     'Delivery preferences',
                     style: TextStyle(
                       fontSize: 18,
@@ -124,7 +125,7 @@ class _NotificationPreferencesScreenState
                     ),
                   ),
                   const SizedBox(height: 12),
-                  const Text(
+                  Text(
                     'Alert categories',
                     style: TextStyle(
                       fontSize: 18,
@@ -162,7 +163,7 @@ class _NotificationPreferencesScreenState
                   ),
                   if (_isSaving) ...[
                     const SizedBox(height: 8),
-                    const LinearProgressIndicator(
+                    LinearProgressIndicator(
                       color: AppColors.primary,
                       minHeight: 2,
                     ),
@@ -179,6 +180,7 @@ class _NotificationNotice extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.all(16),
       decoration: BoxDecoration(
@@ -186,7 +188,7 @@ class _NotificationNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Text(
+      child: Text(
         'These preferences are saved locally on this device. The app does '
         'not yet generate in-app alerts, and push notification delivery is '
         'not configured.',
@@ -217,6 +219,7 @@ class _PreferenceTile extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       margin: const EdgeInsets.only(bottom: 10),
       child: SwitchListTile(
@@ -225,7 +228,7 @@ class _PreferenceTile extends StatelessWidget {
         activeThumbColor: AppColors.primary,
         title: Text(
           title,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 14,
             fontWeight: FontWeight.w600,
             color: AppColors.textPrimary,
@@ -233,7 +236,7 @@ class _PreferenceTile extends StatelessWidget {
         ),
         subtitle: Text(
           subtitle,
-          style: const TextStyle(fontSize: 12, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 12, color: AppColors.textSecondary),
         ),
       ),
     );
@@ -248,6 +251,7 @@ class _LoadError extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Center(
       child: Padding(
         padding: const EdgeInsets.all(24),
@@ -257,7 +261,7 @@ class _LoadError extends StatelessWidget {
             Text(
               message,
               textAlign: TextAlign.center,
-              style: const TextStyle(color: AppColors.danger),
+              style: TextStyle(color: AppColors.danger),
             ),
             const SizedBox(height: 12),
             OutlinedButton(onPressed: onRetry, child: const Text('Retry')),

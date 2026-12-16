@@ -1,5 +1,7 @@
 import 'package:material_ui/material_ui.dart';
 
+import '../theme/app_colors.dart';
+
 enum StatusType {
   connected,
   connecting,
@@ -17,15 +19,15 @@ class StatusBadge extends StatelessWidget {
   Color get statusColor {
     switch (status) {
       case StatusType.connected:
-        return const Color(0xFF16A34A);
+        return AppColors.success;
       case StatusType.connecting:
       case StatusType.warning:
-        return const Color(0xFFF59E0B);
+        return AppColors.warning;
       case StatusType.disconnected:
       case StatusType.danger:
-        return const Color(0xFFDC2626);
+        return AppColors.danger;
       case StatusType.unavailable:
-        return const Color(0xFF6B7280);
+        return AppColors.textSecondary;
     }
   }
 
@@ -48,6 +50,7 @@ class StatusBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Container(
       padding: const EdgeInsets.symmetric(horizontal: 10, vertical: 6),
       decoration: BoxDecoration(

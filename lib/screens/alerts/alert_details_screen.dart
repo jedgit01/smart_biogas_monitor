@@ -118,7 +118,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                             children: [
                               Text(
                                 alert.sensor.name,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 17,
                                   fontWeight: FontWeight.w700,
                                   color: AppColors.textPrimary,
@@ -127,7 +127,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                               const SizedBox(height: 4),
                               Text(
                                 alert.sensor.type,
-                                style: const TextStyle(
+                                style: TextStyle(
                                   fontSize: 12,
                                   color: AppColors.textSecondary,
                                 ),
@@ -177,7 +177,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                 child: Column(
                   crossAxisAlignment: CrossAxisAlignment.start,
                   children: [
-                    const Text(
+                    Text(
                       'Example recommendation',
                       style: TextStyle(
                         fontSize: 14,
@@ -188,7 +188,7 @@ class _AlertDetailsScreenState extends State<AlertDetailsScreen> {
                     const SizedBox(height: 8),
                     Text(
                       alert.recommendedAction,
-                      style: const TextStyle(
+                      style: TextStyle(
                         fontSize: 13,
                         height: 1.45,
                         color: AppColors.textSecondary,
@@ -242,12 +242,12 @@ class _DetailRow extends StatelessWidget {
       children: [
         Text(
           label,
-          style: const TextStyle(fontSize: 11, color: AppColors.textSecondary),
+          style: TextStyle(fontSize: 11, color: AppColors.textSecondary),
         ),
         const SizedBox(height: 3),
         Text(
           value,
-          style: const TextStyle(
+          style: TextStyle(
             fontSize: 13,
             height: 1.4,
             fontWeight: FontWeight.w600,
@@ -264,7 +264,7 @@ class _UnreadBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const _ReadStateBadge(label: 'UNREAD', color: AppColors.info);
+      _ReadStateBadge(label: 'UNREAD', color: AppColors.info);
 }
 
 class _ReadBadge extends StatelessWidget {
@@ -272,7 +272,7 @@ class _ReadBadge extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) =>
-      const _ReadStateBadge(label: 'READ', color: AppColors.textSecondary);
+      _ReadStateBadge(label: 'READ', color: AppColors.textSecondary);
 }
 
 class _ReadStateBadge extends StatelessWidget {

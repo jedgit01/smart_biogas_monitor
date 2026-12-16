@@ -135,6 +135,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       backgroundColor: AppColors.background,
       body: SafeArea(
@@ -160,7 +161,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 24),
 
-                  const Text(
+                  Text(
                     'Welcome Back!',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -172,7 +173,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 8),
 
-                  const Text(
+                  Text(
                     'Sign in to monitor your biogas system.',
                     textAlign: TextAlign.center,
                     style: TextStyle(
@@ -183,7 +184,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 38),
 
-                  const Text(
+                  Text(
                     'Email Address',
                     style: TextStyle(
                       fontSize: 13,
@@ -219,7 +220,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 20),
 
-                  const Text(
+                  Text(
                     'Password',
                     style: TextStyle(
                       fontSize: 13,
@@ -271,7 +272,7 @@ class _LoginScreenState extends State<LoginScreen> {
                     alignment: Alignment.centerRight,
                     child: TextButton(
                       onPressed: _forgotPassword,
-                      child: const Text(
+                      child: Text(
                         'Forgot Password?',
                         style: TextStyle(
                           color: AppColors.primary,
@@ -309,7 +310,7 @@ class _LoginScreenState extends State<LoginScreen> {
                   Row(
                     mainAxisAlignment: MainAxisAlignment.center,
                     children: [
-                      const Text(
+                      Text(
                         "Don't have an account? ",
                         style: TextStyle(
                           color: AppColors.textSecondary,
@@ -325,7 +326,7 @@ class _LoginScreenState extends State<LoginScreen> {
                             ),
                           );
                         },
-                        child: const Text(
+                        child: Text(
                           'Register',
                           style: TextStyle(
                             color: AppColors.primary,
@@ -338,7 +339,7 @@ class _LoginScreenState extends State<LoginScreen> {
 
                   const SizedBox(height: 20),
 
-                  const Center(
+                  Center(
                     child: Text(
                       'SMART BIOGAS MONITOR',
                       style: TextStyle(

@@ -7,13 +7,14 @@ class AboutApplicationScreen extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('About Application')),
       body: SafeArea(
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Center(
+            Center(
               child: Icon(
                 Icons.energy_savings_leaf_rounded,
                 size: 56,
@@ -21,7 +22,7 @@ class AboutApplicationScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 12),
-            const Text(
+            Text(
               'Smart Biogas Monitor',
               textAlign: TextAlign.center,
               style: TextStyle(
@@ -31,7 +32,7 @@ class AboutApplicationScreen extends StatelessWidget {
               ),
             ),
             const SizedBox(height: 6),
-            const Text(
+            Text(
               'Version 1.0.0',
               textAlign: TextAlign.center,
               style: TextStyle(fontSize: 13, color: AppColors.textSecondary),
@@ -90,6 +91,7 @@ class _AboutSection extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
@@ -98,7 +100,7 @@ class _AboutSection extends StatelessWidget {
           children: [
             Text(
               title,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 15,
                 fontWeight: FontWeight.w600,
                 color: AppColors.textPrimary,
@@ -107,7 +109,7 @@ class _AboutSection extends StatelessWidget {
             const SizedBox(height: 8),
             Text(
               body,
-              style: const TextStyle(
+              style: TextStyle(
                 fontSize: 13,
                 height: 1.5,
                 color: AppColors.textSecondary,

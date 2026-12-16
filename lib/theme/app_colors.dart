@@ -1,28 +1,46 @@
-
 import 'package:material_ui/material_ui.dart';
 
 class AppColors {
   AppColors._();
 
-  // Primary colors
-  static const Color primary = Color(0xFF2E7D32);
-  static const Color primaryLight = Color(0xFFE8F5E9);
-  static const Color primaryDark = Color(0xFF1B5E20);
+  static bool isDarkMode = false;
 
-  // Background and surfaces
-  static const Color background = Color(0xFFF8FAF8);
-  static const Color surface = Color(0xFFFFFFFF);
+  static void syncBrightness(BuildContext context) {
+    isDarkMode = Theme.of(context).brightness == Brightness.dark;
+  }
 
-  // Text colors
-  static const Color textPrimary = Color(0xFF1F2937);
-  static const Color textSecondary = Color(0xFF6B7280);
+  static Color get primary =>
+      isDarkMode ? const Color(0xFF86C69B) : const Color(0xFF174532);
+  static Color get primaryLight =>
+      isDarkMode ? const Color(0xFF263D30) : const Color(0xFFE8F0E9);
+  static Color get primaryDark =>
+      isDarkMode ? const Color(0xFFD8E9DC) : const Color(0xFF103322);
+  static Color get gold =>
+      isDarkMode ? const Color(0xFFE0B85F) : const Color(0xFFB38732);
+  static Color get goldLight =>
+      isDarkMode ? const Color(0xFF3B3323) : const Color(0xFFF7F0E1);
+  static Color get goldBorder =>
+      isDarkMode ? const Color(0xFF66552F) : const Color(0xFFE8D6AD);
 
-  // Status colors
-  static const Color success = Color(0xFF16A34A);
-  static const Color warning = Color(0xFFF59E0B);
-  static const Color danger = Color(0xFFDC2626);
-  static const Color info = Color(0xFF2563EB);
+  static Color get background =>
+      isDarkMode ? const Color(0xFF111A14) : const Color(0xFFF5F4ED);
+  static Color get surface =>
+      isDarkMode ? const Color(0xFF1B271F) : const Color(0xFFFFFEFA);
 
-  // Borders
-  static const Color border = Color(0xFFE5E7EB);
+  static Color get textPrimary =>
+      isDarkMode ? const Color(0xFFEAF1EB) : const Color(0xFF1D2B23);
+  static Color get textSecondary =>
+      isDarkMode ? const Color(0xFFB0BDB3) : const Color(0xFF68736B);
+
+  static Color get success =>
+      isDarkMode ? const Color(0xFF78D39A) : const Color(0xFF28734A);
+  static Color get warning =>
+      isDarkMode ? const Color(0xFFE0B85F) : const Color(0xFFAD7B24);
+  static Color get danger =>
+      isDarkMode ? const Color(0xFFFF8A80) : const Color(0xFFDC2626);
+  static Color get info =>
+      isDarkMode ? const Color(0xFF90CAF9) : const Color(0xFF2563EB);
+
+  static Color get border =>
+      isDarkMode ? const Color(0xFF34463A) : const Color(0xFFE2E2D8);
 }

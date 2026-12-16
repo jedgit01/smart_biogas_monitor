@@ -31,7 +31,7 @@ Future<SensorReportSelection?> showReportSelectionDialog(BuildContext context) {
               lastDate: now,
               builder: (context, child) => Theme(
                 data: Theme.of(context).copyWith(
-                  colorScheme: const ColorScheme.light(
+                  colorScheme: ColorScheme.light(
                     primary: AppColors.primary,
                     onPrimary: Colors.white,
                     surface: AppColors.surface,
@@ -76,7 +76,7 @@ Future<SensorReportSelection?> showReportSelectionDialog(BuildContext context) {
                       const Divider(),
                       const SizedBox(height: 8),
                       if (selectedPeriod == SensorReportPeriod.daily) ...[
-                        const Text(
+                        Text(
                           'Select the day to include in the report.',
                           style: TextStyle(
                             color: AppColors.textSecondary,
@@ -92,7 +92,7 @@ Future<SensorReportSelection?> showReportSelectionDialog(BuildContext context) {
                         ),
                       ] else if (selectedPeriod ==
                           SensorReportPeriod.weekly) ...[
-                        const Text(
+                        Text(
                           'Choose any date in the week to report.',
                           style: TextStyle(
                             color: AppColors.textSecondary,
@@ -107,7 +107,7 @@ Future<SensorReportSelection?> showReportSelectionDialog(BuildContext context) {
                           onPressed: chooseDate,
                         ),
                       ] else ...[
-                        const Text(
+                        Text(
                           'Select the month and year to report.',
                           style: TextStyle(
                             color: AppColors.textSecondary,
@@ -202,6 +202,7 @@ class _ReportTypeOption extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Padding(
       padding: const EdgeInsets.only(bottom: 8),
       child: Material(
@@ -230,7 +231,7 @@ class _ReportTypeOption extends StatelessWidget {
                 const SizedBox(width: 10),
                 Text(
                   title,
-                  style: const TextStyle(
+                  style: TextStyle(
                     color: AppColors.textPrimary,
                     fontSize: 14,
                     fontWeight: FontWeight.w600,
@@ -253,13 +254,14 @@ class _DateSelectionButton extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return OutlinedButton.icon(
       onPressed: onPressed,
       icon: const Icon(Icons.calendar_month_rounded),
       label: Text(label),
       style: OutlinedButton.styleFrom(
         foregroundColor: AppColors.primary,
-        side: const BorderSide(color: AppColors.primary),
+        side: BorderSide(color: AppColors.primary),
         alignment: Alignment.centerLeft,
       ),
     );

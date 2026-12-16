@@ -17,10 +17,7 @@ import 'package:flutter/foundation.dart'
 class DefaultFirebaseOptions {
   static FirebaseOptions get currentPlatform {
     if (kIsWeb) {
-      throw UnsupportedError(
-        'DefaultFirebaseOptions have not been configured for web - '
-        'you can reconfigure this by running the FlutterFire CLI again.',
-      );
+      return web;
     }
     switch (defaultTargetPlatform) {
       case TargetPlatform.android:
@@ -58,5 +55,14 @@ class DefaultFirebaseOptions {
     messagingSenderId: '433001320524',
     projectId: 'smart-biogas-monitor-8f84e',
     storageBucket: 'smart-biogas-monitor-8f84e.firebasestorage.app',
+  );
+  static const FirebaseOptions web = FirebaseOptions(
+    apiKey: 'AIzaSyAXRNXymHdLITRfqJQad0T0z0JwLyxxHn0',
+    appId: '1:433001320524:web:83413c5d5eb02e085be4e9',
+    messagingSenderId: '433001320524',
+    projectId: 'smart-biogas-monitor-8f84e',
+    authDomain: 'smart-biogas-monitor-8f84e.firebaseapp.com',
+    storageBucket: 'smart-biogas-monitor-8f84e.firebasestorage.app',
+    measurementId: 'G-KGQFKQ1RCZ',
   );
 }

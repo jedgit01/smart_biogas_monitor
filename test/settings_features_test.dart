@@ -8,8 +8,45 @@ import 'package:smart_biogas_monitor/screens/settings/notification_preferences_s
 import 'package:smart_biogas_monitor/screens/settings/settings_screen.dart';
 import 'package:smart_biogas_monitor/screens/settings/sensor_configuration_screen.dart';
 import 'package:smart_biogas_monitor/services/monitoring_preferences_service.dart';
+import 'package:smart_biogas_monitor/services/theme_mode_service.dart';
+import 'package:smart_biogas_monitor/theme/app_theme.dart';
 
 void main() {
+  testWidgets('Settings dark mode switch updates the app theme', (
+    tester,
+  ) async {
+    _useLargeTestView(tester);
+    final store = _MemoryThemeModeStore();
+    final service = ThemeModeService(store: store);
+    await service.load();
+
+    await tester.pumpWidget(
+      AnimatedBuilder(
+        animation: service,
+        builder: (context, _) => MaterialApp(
+          theme: AppTheme.lightTheme,
+          darkTheme: AppTheme.darkTheme,
+          themeMode: service.isDarkMode ? ThemeMode.dark : ThemeMode.light,
+          home: SettingsScreen(themeModeService: service),
+        ),
+      ),
+    );
+
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+      Brightness.light,
+    );
+    await tester.tap(find.byKey(const ValueKey('dark-mode-switch')));
+    await tester.pumpAndSettle();
+
+    expect(service.isDarkMode, isTrue);
+    expect(store.savedDarkMode, isTrue);
+    expect(
+      Theme.of(tester.element(find.byType(SettingsScreen))).brightness,
+      Brightness.dark,
+    );
+  });
+
   test('local safety threshold repository saves and reloads values', () async {
     final service = LocalSafetyThresholdService();
     final thresholds = await service.load();
@@ -261,5 +298,19 @@ class _MemorySafetyThresholdService implements SafetyThresholdService {
   @override
   Future<void> save(Map<String, SensorThreshold> thresholds) async {
     savedThresholds = Map.of(thresholds);
+  }
+}
+
+class _MemoryThemeModeStore implements ThemeModeStore {
+  bool darkMode = false;
+  bool? savedDarkMode;
+
+  @override
+  Future<bool> loadDarkMode() async => darkMode;
+
+  @override
+  Future<void> saveDarkMode(bool enabled) async {
+    savedDarkMode = enabled;
+    darkMode = enabled;
   }
 }

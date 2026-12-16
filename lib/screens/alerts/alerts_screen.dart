@@ -71,16 +71,19 @@ class _AlertsScreenState extends State<AlertsScreen> {
         child: ListView(
           padding: const EdgeInsets.all(20),
           children: [
-            const Text(
+            Text(
               'Safety Notifications',
-              style: TextStyle(fontSize: 14, color: AppColors.textSecondary),
+              style: TextStyle(
+                fontSize: 14,
+                color: AppColors.textSecondary,
+              ),
             ),
             const SizedBox(height: 14),
             const _MockDataNotice(),
             const SizedBox(height: 18),
             _buildSummary(context),
             const SizedBox(height: 22),
-            const Text(
+            Text(
               'Notification History',
               style: TextStyle(
                 fontSize: 18,
@@ -201,7 +204,7 @@ class _MockDataNotice extends StatelessWidget {
         borderRadius: BorderRadius.circular(14),
         border: Border.all(color: AppColors.border),
       ),
-      child: const Row(
+      child: Row(
         crossAxisAlignment: CrossAxisAlignment.start,
         children: [
           Icon(Icons.info_outline_rounded, color: AppColors.primary, size: 20),
@@ -265,7 +268,7 @@ class _SummaryCard extends StatelessWidget {
               children: [
                 Text(
                   '$count',
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 21,
                     fontWeight: FontWeight.bold,
                     color: AppColors.textPrimary,
@@ -275,7 +278,7 @@ class _SummaryCard extends StatelessWidget {
                   title,
                   maxLines: 2,
                   overflow: TextOverflow.ellipsis,
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
@@ -350,7 +353,7 @@ class _AlertCard extends StatelessWidget {
                           children: [
                             Text(
                               alert.sensor.name,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 14,
                                 fontWeight: FontWeight.w700,
                                 color: AppColors.textPrimary,
@@ -359,7 +362,7 @@ class _AlertCard extends StatelessWidget {
                             const SizedBox(height: 3),
                             Text(
                               alert.sensor.type,
-                              style: const TextStyle(
+                              style: TextStyle(
                                 fontSize: 11,
                                 color: AppColors.textSecondary,
                               ),
@@ -384,7 +387,7 @@ class _AlertCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     alert.description,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       height: 1.4,
                       color: AppColors.textSecondary,
@@ -412,7 +415,7 @@ class _AlertCard extends StatelessWidget {
               children: [
                 Text(
                   formatAlertDateTime(alert.occurredAt),
-                  style: const TextStyle(
+                  style: TextStyle(
                     fontSize: 11,
                     color: AppColors.textSecondary,
                   ),
@@ -424,7 +427,7 @@ class _AlertCard extends StatelessWidget {
                     child: const Text('Mark as read'),
                   )
                 else
-                  const Padding(
+                  Padding(
                     padding: EdgeInsets.symmetric(horizontal: 10),
                     child: Text(
                       'Read',
@@ -476,14 +479,14 @@ class _EmptyAlertsState extends StatelessWidget {
           Text(
             message,
             textAlign: TextAlign.center,
-            style: const TextStyle(
+            style: TextStyle(
               fontSize: 14,
               fontWeight: FontWeight.w600,
               color: AppColors.textPrimary,
             ),
           ),
           const SizedBox(height: 5),
-          const Text(
+          Text(
             'Example alerts are local demo data, not live sensor notifications.',
             textAlign: TextAlign.center,
             style: TextStyle(fontSize: 12, color: AppColors.textSecondary),

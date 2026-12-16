@@ -50,11 +50,12 @@ class _SensorConfigurationScreenState extends State<SensorConfigurationScreen> {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Scaffold(
       appBar: AppBar(title: const Text('Sensor Configuration')),
       body: SafeArea(
         child: _isLoading
-            ? const Center(
+            ? Center(
                 child: CircularProgressIndicator(color: AppColors.primary),
               )
             : _error != null
@@ -67,7 +68,7 @@ class _SensorConfigurationScreenState extends State<SensorConfigurationScreen> {
                       Text(
                         _error!,
                         textAlign: TextAlign.center,
-                        style: const TextStyle(color: AppColors.danger),
+                        style: TextStyle(color: AppColors.danger),
                       ),
                       const SizedBox(height: 12),
                       OutlinedButton(
@@ -88,7 +89,7 @@ class _SensorConfigurationScreenState extends State<SensorConfigurationScreen> {
                       borderRadius: BorderRadius.circular(14),
                       border: Border.all(color: AppColors.border),
                     ),
-                    child: const Text(
+                    child: Text(
                       'Mock configuration — these are planned sensors, not '
                       'live device settings. Sensor connections and readings '
                       'are not configured.',
@@ -118,13 +119,14 @@ class _SensorConfigurationCard extends StatelessWidget {
 
   @override
   Widget build(BuildContext context) {
+    AppColors.syncBrightness(context);
     return Card(
       child: Padding(
         padding: const EdgeInsets.all(16),
         child: Row(
           crossAxisAlignment: CrossAxisAlignment.start,
           children: [
-            const Icon(
+            Icon(
               Icons.sensors_outlined,
               color: AppColors.primary,
               size: 24,
@@ -136,7 +138,7 @@ class _SensorConfigurationCard extends StatelessWidget {
                 children: [
                   Text(
                     sensor.name,
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 15,
                       fontWeight: FontWeight.w600,
                       color: AppColors.textPrimary,
@@ -145,13 +147,13 @@ class _SensorConfigurationCard extends StatelessWidget {
                   const SizedBox(height: 5),
                   Text(
                     '${sensor.type} · Unit: ${sensor.unit}',
-                    style: const TextStyle(
+                    style: TextStyle(
                       fontSize: 12,
                       color: AppColors.textSecondary,
                     ),
                   ),
                   const SizedBox(height: 9),
-                  const Text(
+                  Text(
                     'Status: Planned (mock)',
                     style: TextStyle(
                       fontSize: 12,
